@@ -1,0 +1,376 @@
+{
+ "source": "https://www.speedsolving.com/wiki/index.php/OLL",
+ "retrieved": "2026-12-01 and 2026-12-14",
+ "note": "One algorithm per case: the first one the page cites (a line that carries a reference), or else the first it lists. Numbers, names (the first name the page gives), and shape groups are the page's. The page's text came through with 31 of the 57 cases on 2026-12-01 and with the other 26 on 2026-12-14; each of those 26 carries \"retrieved\": \"2026-12-14\". For them the page's groups are written here as \"edges oriented\" (the page: all edges flipped correctly), \"dot\" (no edges flipped correctly), and the P, W, and L shapes. OLL 20 keeps the group it had on 2026-12-01, corners oriented; the page now also lists it among the no-edges cases, and it is both. cube-core checks every algorithm; nothing here is trusted as written.",
+ "missing": [],
+ "cases": [
+  {
+   "number": 1,
+   "name": "Runway",
+   "shape": "dot",
+   "alg": "R U2' R2' F R F' U2 R' F R F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 2,
+   "name": "Zamboni",
+   "shape": "dot",
+   "alg": "(U2) f U R U' R' S' U R U' R' F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 3,
+   "name": "Anti-Pinwheel",
+   "shape": "dot",
+   "alg": "(U) f (R U R' U') f' U' F (R U R' U') F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 4,
+   "name": "Pinwheel",
+   "shape": "dot",
+   "alg": "f R U R' U' f' U F R U R' U' F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 5,
+   "name": "Lefty Square",
+   "shape": "square",
+   "alg": "(r' U2) (R U R' U r)"
+  },
+  {
+   "number": 6,
+   "name": "Righty Square",
+   "shape": "square",
+   "alg": "(y2) r U2 R' U' R U' r'"
+  },
+  {
+   "number": 7,
+   "name": "Lightning",
+   "shape": "small lightning bolt",
+   "alg": "r U R' U R U2 r'"
+  },
+  {
+   "number": 8,
+   "name": "Reverse Lightning",
+   "shape": "small lightning bolt",
+   "alg": "(l' U' L) U' (L' U2 l)"
+  },
+  {
+   "number": 9,
+   "name": "Kite",
+   "shape": "fish",
+   "alg": "(y') (R U R' U') R' (F R2 U R' U' F')"
+  },
+  {
+   "number": 10,
+   "name": "Anti-Kite",
+   "shape": "fish",
+   "alg": "(y') (R U R' U) (R' F R F') R U2 R'"
+  },
+  {
+   "number": 11,
+   "name": "Downstairs",
+   "shape": "small lightning bolt",
+   "alg": "(y') r' R2 U R' U R U2 R' U M'"
+  },
+  {
+   "number": 12,
+   "name": "Upstairs",
+   "shape": "small lightning bolt",
+   "alg": "(y') r R2' U' R U' R' U2 R U' R r'"
+  },
+  {
+   "number": 13,
+   "name": "Gun",
+   "shape": "knight move",
+   "alg": "F U R U2 R' U' R U R' F'"
+  },
+  {
+   "number": 14,
+   "name": "Anti-Gun",
+   "shape": "knight move",
+   "alg": "R' F R U R' F' R F U' F'"
+  },
+  {
+   "number": 15,
+   "name": "Squeegee",
+   "shape": "knight move",
+   "alg": "(y2) l' U' l (L' U' L U) l' U l"
+  },
+  {
+   "number": 16,
+   "name": "Anti-Squeegee",
+   "shape": "knight move",
+   "alg": "(y2) r U r' (R U R' U') r U' r'"
+  },
+  {
+   "number": 17,
+   "name": "Slash",
+   "shape": "dot",
+   "alg": "R U R' U R' F R F' U2 R' F R F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 18,
+   "name": "Crown",
+   "shape": "dot",
+   "alg": "R U2 R2 F R F' U2 M' U R U' r'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 19,
+   "name": "Bunny",
+   "shape": "dot",
+   "alg": "(U) S' R U R' S U' R' F R F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 20,
+   "name": "X",
+   "shape": "corners oriented",
+   "alg": "r' R U R U R' U' M2 U R U' r'"
+  },
+  {
+   "number": 21,
+   "name": "H",
+   "shape": "edges oriented",
+   "alg": "R U R' U R U' R' U R U2 R'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 22,
+   "name": "Pi",
+   "shape": "edges oriented",
+   "alg": "R U2' R2' U' R2 U' R2' U2' R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 23,
+   "name": "U",
+   "shape": "edges oriented",
+   "alg": "R2' D' R U2 R' D R U2 R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 24,
+   "name": "T",
+   "shape": "edges oriented",
+   "alg": "r U R' U' r' F R F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 25,
+   "name": "L",
+   "shape": "edges oriented",
+   "alg": "(U') F' r U R' U' r' F R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 26,
+   "name": "Antisune",
+   "shape": "edges oriented",
+   "alg": "(y') R U2 R' U' R U' R'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 27,
+   "name": "Sune",
+   "shape": "edges oriented",
+   "alg": "R U R' U R U2' R'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 28,
+   "name": "Stealth",
+   "shape": "corners oriented",
+   "alg": "r U R' U' M U R U' R'"
+  },
+  {
+   "number": 29,
+   "name": "Spotted Chameleon",
+   "shape": "awkward",
+   "alg": "r2 D' r U r' D r2 U' r' U' r"
+  },
+  {
+   "number": 30,
+   "name": "Anti-Spotted Chameleon",
+   "shape": "awkward",
+   "alg": "(y') r' D' r U' r' D r2 U' r' U r U r'"
+  },
+  {
+   "number": 31,
+   "name": "Couch",
+   "shape": "P",
+   "alg": "(U2) R' U' F U R U' R' F' R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 32,
+   "name": "Anti-Couch",
+   "shape": "P",
+   "alg": "S R U R' U' R' F R f'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 33,
+   "name": "Tying Shoelaces",
+   "shape": "T",
+   "alg": "(R U R' U') (R' F R F')"
+  },
+  {
+   "number": 34,
+   "name": "City",
+   "shape": "C",
+   "alg": "(R U R' U') B' (R' F R S) z'"
+  },
+  {
+   "number": 35,
+   "name": "Fish Salad",
+   "shape": "fish",
+   "alg": "R U2 R2' F R F' R U2 R'"
+  },
+  {
+   "number": 36,
+   "name": "Sea-Mew",
+   "shape": "W",
+   "alg": "(U2) L' U' L U' L' U L U L F' L' F",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 37,
+   "name": "Mounted Fish",
+   "shape": "fish",
+   "alg": "(y) F R U' R' U' R U R' F'"
+  },
+  {
+   "number": 38,
+   "name": "Mario",
+   "shape": "W",
+   "alg": "(U2) R U R' U R U' R' U' R' F R F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 39,
+   "name": "Fung",
+   "shape": "big lightning bolt",
+   "alg": "L F' (L' U' L U) F U' L'"
+  },
+  {
+   "number": 40,
+   "name": "Anti-Fung",
+   "shape": "big lightning bolt",
+   "alg": "R' F (R U R' U') F' U R"
+  },
+  {
+   "number": 41,
+   "name": "Awkward Fish",
+   "shape": "awkward",
+   "alg": "(y2) (R U R' U R U2 R') F (R U R' U') F'"
+  },
+  {
+   "number": 42,
+   "name": "Lefty Awkward Fish",
+   "shape": "awkward",
+   "alg": "(R' U' R U' R' U2 R) (F R U R' U' F')"
+  },
+  {
+   "number": 43,
+   "name": "Anti-P",
+   "shape": "P",
+   "alg": "(U) R' U' F' U F R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 44,
+   "name": "P",
+   "shape": "P",
+   "alg": "(U2) F (U R U' R') F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 45,
+   "name": "Suit up",
+   "shape": "T",
+   "alg": "F (R U R' U') F'"
+  },
+  {
+   "number": 46,
+   "name": "Seein' Headlights",
+   "shape": "C",
+   "alg": "R' U' (R' F R F') U R"
+  },
+  {
+   "number": 47,
+   "name": "Anti-Breakneck",
+   "shape": "L",
+   "alg": "R' U' R' F R F' R' F R F' U R",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 48,
+   "name": "Breakneck",
+   "shape": "L",
+   "alg": "F R U R' U' R U R' U' F'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 49,
+   "name": "Right back squeezy",
+   "shape": "L",
+   "alg": "(U2) r U' r2' U r2 U r2' U' r",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 50,
+   "name": "Right front squeezy",
+   "shape": "L",
+   "alg": "r' U r2 U' r2' U' r2 U r'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 51,
+   "name": "Bottlecap",
+   "shape": "I",
+   "alg": "F (U R U' R') (U R U' R') F'"
+  },
+  {
+   "number": 52,
+   "name": "Rice Cooker",
+   "shape": "I",
+   "alg": "(y2) R' F' U' F U' (R U R' U R)"
+  },
+  {
+   "number": 53,
+   "name": "Frying Pan",
+   "shape": "L",
+   "alg": "(U2) r' U' R U' R' U R U' R' U2 r",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 54,
+   "name": "Anti-Frying Pan",
+   "shape": "L",
+   "alg": "r U R' U R U' R' U R U2' r'",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "number": 55,
+   "name": "Highway",
+   "shape": "I",
+   "alg": "(y) R' F (R U R U') R2 F' R2 U' R' (U R U R')"
+  },
+  {
+   "number": 56,
+   "name": "Streetlights",
+   "shape": "I",
+   "alg": "r' U' r (U' R' U R) (U' R' U R) r' U r"
+  },
+  {
+   "number": 57,
+   "name": "Mummy",
+   "shape": "corners oriented",
+   "alg": "R U R' U' M' U R U' r'"
+  }
+ ]
+}

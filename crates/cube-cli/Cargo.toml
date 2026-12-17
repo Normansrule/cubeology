@@ -1,0 +1,18 @@
+[package]
+name = "cube-cli"
+description = "cubeology: Cubeology in the terminal, and the whole app served to your own browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "cubeology"
+path = "src/main.rs"
+
+[dependencies]
+cube-core = { path = "../cube-core", features = ["json"] }
+serde_json = { workspace = true }

@@ -1,0 +1,20 @@
+[package]
+name = "cube-core"
+description = "Cubeology's cube: stickers, moves, notation, pieces, solvability with reasons, and the group's numbers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# The JSON questions in `api`, shared by the WebAssembly (crates/cube-wasm) and `cubeology serve` (crates/cube-cli).
+json = ["dep:serde_json"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

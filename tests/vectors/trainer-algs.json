@@ -1,0 +1,150 @@
+{
+ "about": "The algorithms of the cube trainer this project grew from, with its titles as written, extracted November 30, 2026, for cube-core to check.",
+ "algs": [
+  {
+   "title": "2 · First-layer corners",
+   "alg": "R U R' U'",
+   "type": "trigger"
+  },
+  {
+   "title": "3 · Second layer, edge to the RIGHT",
+   "alg": "U R U' R' U' F' U F",
+   "type": "edge"
+  },
+  {
+   "title": "3 · Second layer, edge to the LEFT",
+   "alg": "U' L' U L U F U' F'",
+   "type": "edge"
+  },
+  {
+   "title": "4 · Yellow cross (orient edges)",
+   "alg": "F R U R' U' F'",
+   "type": "oll-edge"
+  },
+  {
+   "title": "5 · Orient corners — Sune",
+   "alg": "R U R' U R U2 R'",
+   "type": "oll"
+  },
+  {
+   "title": "5 · Orient corners — Anti-Sune",
+   "alg": "R U2 R' U' R U' R'",
+   "type": "oll"
+  },
+  {
+   "title": "6 · Position corners (A-perm)",
+   "alg": "R' F R' B2 R F' R' B2 R2",
+   "type": "pll"
+  },
+  {
+   "title": "7 · Position edges (U-perm)",
+   "alg": "R U' R U R U R U' R' U' R2",
+   "type": "pll"
+  },
+  {
+   "title": "Pair made, insert right",
+   "alg": "U R U' R'",
+   "type": "f2l"
+  },
+  {
+   "title": "Pair made, insert left/front",
+   "alg": "U' F' U F",
+   "type": "f2l"
+  },
+  {
+   "title": "Corner over slot, edge apart",
+   "alg": "R U' R' U R U' R'",
+   "type": "f2l"
+  },
+  {
+   "title": "Awkward case",
+   "alg": "R U R' U' R U R' U' R U R'",
+   "type": "f2l"
+  },
+  {
+   "title": "OLL (2-look) — make the cross",
+   "alg": "F R U R' U' F'",
+   "type": "oll-edge"
+  },
+  {
+   "title": "OLL cross — L-shape variant",
+   "alg": "F U R U' R' F'",
+   "type": "oll-edge"
+  },
+  {
+   "title": "OLL cross — dot in one",
+   "alg": "F R U R' U' F' U2 F U R U' R' F'",
+   "type": "oll-edge"
+  },
+  {
+   "title": "OLL corners — Sune",
+   "alg": "R U R' U R U2 R'",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — Anti-Sune",
+   "alg": "R U2 R' U' R U' R'",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — H",
+   "alg": "R U R' U R U' R' U R U2 R'",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — Pi",
+   "alg": "R U2 R2 U' R2 U' R2 U2 R",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — T",
+   "alg": "R2 D R' U2 R D' R' U2 R'",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — U",
+   "alg": "R2 D' R U2 R' D R U2 R",
+   "type": "oll"
+  },
+  {
+   "title": "OLL corners — L",
+   "alg": "R U2 R' U' R U R' U' R U' R'",
+   "type": "oll"
+  },
+  {
+   "title": "PLL corners — A-perm",
+   "alg": "R' F R' B2 R F' R' B2 R2",
+   "type": "pll"
+  },
+  {
+   "title": "PLL corners — Y-perm (diagonal)",
+   "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+   "type": "pll"
+  },
+  {
+   "title": "PLL edges — Ua",
+   "alg": "R U' R U R U R U' R' U' R2",
+   "type": "pll"
+  },
+  {
+   "title": "PLL edges — Ub",
+   "alg": "R2 U R U R' U' R' U' R' U R'",
+   "type": "pll"
+  },
+  {
+   "title": "Sample full OLL — OLL 27 (Sune)",
+   "alg": "R U R' U R U2 R'",
+   "type": "oll"
+  },
+  {
+   "title": "Sample full PLL — T-perm",
+   "alg": "R U R' U' R' F R2 U' R' U' R U R' F'",
+   "type": "pll"
+  },
+  {
+   "title": "Sample full PLL — Y-perm",
+   "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+   "type": "pll"
+  }
+ ]
+}

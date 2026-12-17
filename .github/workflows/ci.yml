@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # rustup is on GitHub's runners; rust-toolchain.toml names the same channel, target, and components
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+      - name: Tests
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: Release build of the command
+        run: cargo build --release --locked -p cube-cli
+      # Node is on GitHub's runners too; the test installs nothing
+      - name: The page's sticker engine and staged solver against the vectors
+        run: node tests/js/engine.test.js
+      - name: The engine for every size, the 2x2 and 4x4 algorithms, and blindfolded tracing
+        run: |
+          node tests/js/nxn.test.js
+          node tests/js/cube2.test.js
+          node tests/js/cube4.test.js
+          node tests/js/bld.test.js
+
+  lint:
+    name: Lint, WebAssembly, and vectors
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: The core builds for the web
+        run: cargo build --release --locked -p cube-wasm --target wasm32-unknown-unknown
+      - name: The WebAssembly answers through the page's buffer protocol
+        run: node tests/js/wasm.test.js target/wasm32-unknown-unknown/release/cube_wasm.wasm
+      - name: The reference vectors are what the references write
+        run: |
+          # kociemba 1.2.1 ships only an sdist for Linux; it compiles a C extension with cffi, which needs the
+          # Python headers, and its setup.py asks for cffi at build time
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-dev python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet setuptools wheel cffi
+          .venv/bin/pip install --quiet --no-build-isolation kociemba==1.2.1
+          scratch="$RUNNER_TEMP/vectors"
+          mkdir -p "$scratch/tests"
+          cp -r reference "$scratch/"
+          (cd "$scratch" && "$GITHUB_WORKSPACE/.venv/bin/python" reference/make_vectors.py)
+          for f in "$scratch"/tests/vectors/*.json; do
+            cmp "$f" "tests/vectors/$(basename "$f")"
+          done

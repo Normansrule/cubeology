@@ -1,0 +1,65 @@
+name: Pages
+
+# The website (https://normansrule.github.io/cubeology/): web/ as it is, the vectors the page reads its algorithms
+# from, and the core compiled to WebAssembly in release mode.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - name: The page's sticker engines against the vectors
+        run: |
+          node tests/js/engine.test.js
+          node tests/js/nxn.test.js
+          node tests/js/cube2.test.js
+          node tests/js/cube4.test.js
+          node tests/js/bld.test.js
+      - name: The WebAssembly, in release mode
+        run: cargo build --release --locked -p cube-wasm --target wasm32-unknown-unknown
+      - name: The WebAssembly answers through the page's buffer protocol
+        run: node tests/js/wasm.test.js target/wasm32-unknown-unknown/release/cube_wasm.wasm
+      - name: Assemble the site
+        run: |
+          rm -rf site
+          mkdir -p site/vectors
+          cp web/* site/
+          cp target/wasm32-unknown-unknown/release/cube_wasm.wasm site/
+          cp tests/vectors/pll.json tests/vectors/oll.json tests/vectors/trainer-algs.json tests/vectors/cube2.json tests/vectors/cube4.json tests/vectors/blind.json site/vectors/
+          ls -l site site/vectors
+      # The official Pages actions, pinned to the commits their release pages name (read December 14, 2026)
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

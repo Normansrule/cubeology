@@ -1,0 +1,96 @@
+name: Release
+
+# On a tag v*: build cubeology for macOS (Apple silicon and Intel), Linux, and Windows, package each with the README
+# and LICENSE, write SHA256SUMS, and attach everything to the GitHub release for the tag.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            name: cubeology-macos-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            name: cubeology-macos-x86_64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            name: cubeology-linux-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            name: cubeology-windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add ${{ matrix.target }}
+      - name: Tests
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --workspace --locked
+      - name: Build
+        run: cargo build --release --locked -p cube-cli --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          dir="${{ matrix.name }}"
+          exe=cubeology
+          if [ "${{ runner.os }}" = "Windows" ]; then exe=cubeology.exe; fi
+          mkdir "$dir"
+          cp "target/${{ matrix.target }}/release/$exe" README.md LICENSE "$dir/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            7z a "$dir.zip" "$dir"
+          else
+            tar czf "$dir.tar.gz" "$dir"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            ${{ matrix.name }}.tar.gz
+            ${{ matrix.name }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum cubeology-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md has no section for $version" >&2; exit 1; fi
+          cat notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Cubeology $GITHUB_REF_NAME" --notes-file notes.md

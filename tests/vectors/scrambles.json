@@ -1,0 +1,602 @@
+[
+{
+"scramble": "F2",
+"facelets": "UUUUUUDDDLRRLRRLRRFFFFFFFFFUUUDDDDDDLLRLLRLLRBBBBBBBBB",
+"kociemba": "F2"
+},
+{
+"scramble": "B R2 L2 D2 L2 D2 D U2 U F D B' B' R' F' F' B2 B B' U2 L' F' R2 B2 L'",
+"facelets": "BDFRURBUBDULRRUUBBULRDFFFDFRLRFDRLLDRDLFLBFLDDFUBBULBU",
+"kociemba": "R L B' D F2 D' F' D L2 B R U' R2 U2 F2 U F2 U L2 U'"
+},
+{
+"scramble": "B'",
+"facelets": "LLLUUUUUURRURRURRUFFFFFFFFFDDDDDDRRRDLLDLLDLLBBBBBBBBB",
+"kociemba": "B"
+},
+{
+"scramble": "D' U' L2 D D2",
+"facelets": "DUUDUUDUUFFFRRRLLLLLLBFFBBBDDDDDDUUUFFFLLLRRRRRRBBFBBB",
+"kociemba": "D L2 U D"
+},
+{
+"scramble": "D' L' D2 D2 L L R B2 B B2 D' R' R B2 D2 D2 L' L' B' L2 L2 D' D F' U",
+"facelets": "BDLBULDFDBUUBRFFDFFRLFFRULLBDDBDFFUUDDRRLURLRBRRLBULBU",
+"kociemba": "U' F B L2 B2 D B R L' D2 F2 L2 U2 L2 F2 R2 D'"
+},
+{
+"scramble": "B2 D2",
+"facelets": "DDDUUUUUURRLRRLRLLFFFFFFBBBUUUDDDDDDRLLRLLRRLBBBBBBFFF",
+"kociemba": "D2 B2"
+},
+{
+"scramble": "F F2 D' L' D2 B F' D D2 B2 F' R'",
+"facelets": "UDBFUBBDDLUURRUBBBULFFFUFFRRRDFDLFRDRULDLDULDRBFLBRLBL",
+"kociemba": "R F B2 D F B' D2 L D F"
+},
+{
+"scramble": "D B' D' U B' R' U U' L2 U2 R U2 U2 F2 B' R F2 L2 D2 B L D2 R2 B2 F D2 R L' L' D L D U' U F2 F U2 D' B' D'",
+"facelets": "DFFRURDLFDBDFRUUBUBDLUFRULLLBFFDURDFRDLRLFBLBRDBLBURBU",
+"kociemba": "U2 R2 U F' R F L D B U D2 F L2 D F2 R2 U R2 U2 L2 U' R2"
+},
+{
+"scramble": "D'",
+"facelets": "UUUUUUUUURRRRRRBBBFFFFFFRRRDDDDDDDDDLLLLLLFFFBBBBBBLLL",
+"kociemba": "D"
+},
+{
+"scramble": "L R2 L D2 F' L B2 U2 D R2 R B2 U' B D2 B R2 L L R2 R' F' L' U' F",
+"facelets": "UULRUFBLDFDBRRBLLBDURFFDFLDLBFDDFRUULBRDLRULUDFBUBBRRF",
+"kociemba": "B2 R' U' F2 L U R' L' F R' L2 U2 F2 U D2 F2 R2 B2 L2 D'"
+},
+{
+"scramble": "R' D' D' D F2",
+"facelets": "UUBUUBFFFURRLRRLBBRRRUFFUFFBUUDDDDDDLLDLLRFFRDBBDBBLLL",
+"kociemba": "F2 D R"
+},
+{
+"scramble": "D L2 F R U D2 F' L2 R F F2 B2",
+"facelets": "BRBBURBLDLDRDRFLRFRUFDFLDFUFLBLDUFDRLRUBLFUBRDFDUBUUBL",
+"kociemba": "F B2 R' L2 F U' D2 R' F' L2 D'"
+},
+{
+"scramble": "R L2 F2 L2 R2 F2 F2 L U' U' R B F2 R2 B L' F2 U' F F' U D' D U R",
+"facelets": "RFFUUFDBURLURRURLBRLFBFUDFBLUUDDDBDLDBBRLDDRFLRFLBBUFL",
+"kociemba": "U L2 U' B' D2 R D L2 B' L2 B L2 D L2 D F2 D B2 D' L2 D"
+},
+{
+"scramble": "U B2 L' F' L2",
+"facelets": "LDDBUUBRRDBLDRLLRFDFFUFFUDURLBFDDBUUFRRULFULFBBDBBRLLR",
+"kociemba": "L2 F L B2 U'"
+},
+{
+"scramble": "B2 U' F2 R2 D' B B' L2 F' F' U2 B' U' B' F2 U' D' L L' R2 U2 U L U R2 F2 B2 F D2 R' D' D D2 R R2 U2 B2 B2 D' R",
+"facelets": "RLFBUDUDDBRLLRLDFURBLFFFDFBFDRRDULBLURFULRUURDBBDBLFUB",
+"kociemba": "B D F2 B2 D R F' L' F R B2 U2 L2 F2 U' L2 B2 U B2 U"
+},
+{
+"scramble": "U'",
+"facelets": "UUUUUUUUUFFFRRRRRRLLLFFFFFFDDDDDDDDDBBBLLLLLLRRRBBBBBB",
+"kociemba": "U"
+},
+{
+"scramble": "D' F' R2 L R2 U2 L' F2 L2 F B B D R2 L B' B' R2 F' R' F' B' L' B2 F",
+"facelets": "FFRRURRUDLDULRRLURUBFUFBDDUBFBLDLRLFLFBDLRDDLFUUBBBDFB",
+"kociemba": "L' F' D F B D' L F2 R B D' L2 D B2 R2 U F2 R2 D' L2"
+},
+{
+"scramble": "B' R'",
+"facelets": "LLBUUBUUBUUURRRRRRFFLFFUFFUDDFDDFRRFDLLDLLDLLRBBDBBDBB",
+"kociemba": "R B"
+},
+{
+"scramble": "F2",
+"facelets": "UUUUUUDDDLRRLRRLRRFFFFFFFFFUUUDDDDDDLLRLLRLLRBBBBBBBBB",
+"kociemba": "F2"
+},
+{
+"scramble": "D B U' F2 B' R2 B U2 R2 L' L D' L2 B2 R2 U R2 D' L' F B2 B R' F2 F' R' R2 B L2 D' F2 R2 L R' L R U2 B2 B F",
+"facelets": "FLRDUFLDFLUBURDFBRBRUBFLLFLDRDRDRRFURFUBLDDUBUBDLBUFLB",
+"kociemba": "D2 F' B2 R F L2 B U' B2 D2 F' R2 U B2 U' R2 L2 D' R2 B2 U"
+},
+{
+"scramble": "F L L2 R U'",
+"facelets": "FFFUULFFFRFRRRRRRRDDDDFDDFDBRBBDBBDBLBLLLLLLLUUUUBUUBU",
+"kociemba": "U R' L F'"
+},
+{
+"scramble": "U2 U' F2 F2 U' D' U2 L F2 D2 F U",
+"facelets": "BBLRUUBUUFFDDRRBLLDLLLFRDUUFRRDDFFUULFRFLDRBRFLDBBDBBU",
+"kociemba": "U' F' U2 B2 R' F2 D2 R2 F2 U' D' R2 B2 U"
+},
+{
+"scramble": "F' B R' D2 L' F2 B' D' R D B' F'",
+"facelets": "ULBFUFLDDLDURRLBLFDRFBFFBURURDBDDUDDRUBBLLLULRFFUBRRBF",
+"kociemba": "F' D F L' F' D R' F B' R2 B2 L2 D' L2 B2 U' F2 R2 U"
+},
+{
+"scramble": "D R' B2 B2 R' F' U' F' F L2 F F L F' L' B' D L2 F2 D' U2 D2 B2 L2 R'",
+"facelets": "LBLUULFUBLDUFRBFDRRFDFFRULRBFURDRDUDURDULDFBRBDFLBLBBL",
+"kociemba": "U2 R B2 L' D F2 U F' B' U' R D R2 U B2 D' L2 B2 U' D2 R2"
+},
+{
+"scramble": "B' U' B U' L2",
+"facelets": "DUUDUUBLLDLLRRRRRRUBBRFFRFFUDDUDDFDDLLLLLURBBFFFBBFBBU",
+"kociemba": "L2 U B' U B"
+},
+{
+"scramble": "R' L2 L' D' F",
+"facelets": "BUBBUBULLBRRURRBBDRUURFFRUUDRRDDDFFFLLFLLFUFFDBDDBDLLL",
+"kociemba": "F' D R L'"
+},
+{
+"scramble": "R2",
+"facelets": "UUDUUDUUDRRRRRRRRRFFBFFBFFBDDUDDUDDULLLLLLLLLFBBFBBFBB",
+"kociemba": "R2"
+},
+{
+"scramble": "B'",
+"facelets": "LLLUUUUUURRURRURRUFFFFFFFFFDDDDDDRRRDLLDLLDLLBBBBBBBBB",
+"kociemba": "B"
+},
+{
+"scramble": "U D2 F2 B' U2",
+"facelets": "DDDUUUFLRDFLLRUFLULBFFFFRRRUUUDDDLRBRBUDLRDRBBBBLBFLBF",
+"kociemba": "U2 F2 B U' D2"
+},
+{
+"scramble": "R2 U R' R' R2 B B' U2 D2 L2 L2 R U' D R2 B2 R' B2 F' F' L' F' F' U2 D U' F' D F' L2 D' R2 U' U2 B2 B2 B2 F' L L2",
+"facelets": "BUDRUDBLLFBRLRFLRBRDDBFFUDURRBRDBLURLUULLLFFFFBDDBUDFU",
+"kociemba": "U D' B' D' L' F2 R' B' R' F2 L D F2 R2 L2 D' R2 U' D' F2 L2"
+},
+{
+"scramble": "F' F2 F' R L F2 L' B L U' R D2 L L F2 D L2 F' B' L2 B2 R L2 B B",
+"facelets": "BRLUUUDLFLRBURFFLFRDURFBUDDRRRBDBLFLRFBLLFUDFDBULBUDDB",
+"kociemba": "U D' L' F2 R2 F' U B' D' F' D' L' D2 R2 F2 U' F2 U' L2 F2 D' F2"
+},
+{
+"scramble": "B2 U2",
+"facelets": "UUUUUUDDDRLLRRLRRLBBBFFFFFFDDDDDDUUURRLRLLRLLFFFBBBBBB",
+"kociemba": "U2 B2"
+},
+{
+"scramble": "F'",
+"facelets": "UUUUUURRRDRRDRRDRRFFFFFFFFFLLLDDDDDDLLULLULLUBBBBBBBBB",
+"kociemba": "F"
+},
+{
+"scramble": "R' L2",
+"facelets": "DUBDUBDUBRRRRRRRRRBFUBFUBFUUDFUDFUDFLLLLLLLLLDBFDBFDBF",
+"kociemba": "R L2"
+},
+{
+"scramble": "R' R B R2 R'",
+"facelets": "RRFUUFUUFRRRRRRDDDFFDFFDFFLDDBDDBLLBULLULLULLUBBUBBRBB",
+"kociemba": "R' B'"
+},
+{
+"scramble": "L' L F L' L D2 B' R' R2 L D U F2 B2 F' U L U' B' R R B' R' R2 D2 D' F2 R' B2 D2 L' U B U F2 B2 B U R2 D",
+"facelets": "LDLFUFDRDBUDDRUUBFRDLUFFFDRRLBUDRBLRURBFLBLRDFBFLBLUBU",
+"kociemba": "F2 R F B2 D B L' U' R B2 L U2 D B2 D' B2 L2 D R2 L2 D'"
+},
+{
+"scramble": "U2 R2 B' F2 F' U' L' F' D U L F'",
+"facelets": "DFDLUDURLURLBRURDLBBFFFDFUDDBBRDLFUUFBRFLLRULBDRFBRBLU",
+"kociemba": "F L' U' D' F L U F' B R2 U2"
+},
+{
+"scramble": "L2 L B2 L' F2 U' D' L2 L F' U L",
+"facelets": "BFLDUUDDBRRDDRLRBDFFULFRUUUFFFLDUDBBUBRLLBLDLFRLUBFRRB",
+"kociemba": "L' U' F R' U' B2 U R L U D F2 L2"
+},
+{
+"scramble": "L'",
+"facelets": "FUUFUUFUURRRRRRRRRDFFDFFDFFBDDBDDBDDLLLLLLLLLBBUBBUBBU",
+"kociemba": "L"
+},
+{
+"scramble": "U' B2 D2 D2 U F U D R2 F U2 U2 L B' B F' R' B' B D L' D D L D",
+"facelets": "DUBBUFLDDFURFRBULBUBRFFRBRBLDLLDBFUULRFLLDRDDDLFUBFRRU",
+"kociemba": "R' U B' L B2 L' D' R2 B' U F U' L2 U L2 D' B2 L2 D' L2 F2"
+},
+{
+"scramble": "L'",
+"facelets": "FUUFUUFUURRRRRRRRRDFFDFFDFFBDDBDDBDDLLLLLLLLLBBUBBUBBU",
+"kociemba": "L"
+},
+{
+"scramble": "D' L D D2 U2 D F L' F' B2 U' L2 R2 U2 F L L D' U D' U R F L' F",
+"facelets": "RRFFULDBLUBLLRLLRLRUFDFUUDURRBFDFRRBUUBFLBFLFDBBDBDDUD",
+"kociemba": "F2 B L' U' R' F B' L D2 F' L2 U R2 L2 D' B2 U' L2 F2 L2"
+},
+{
+"scramble": "R R2 B2 L D2",
+"facelets": "DDDDUBDUBRRLRRLLLLFFUUFUBBDUUFFDFFDFRRRLLLRRLBBBBBDUFU",
+"kociemba": "D2 R' U2 L' F2 L2 U2 R2 B2 L2 D2"
+},
+{
+"scramble": "U' B' L2 U B2 D F R2 U' R F2 B D' U2 B2 R2 B2 L2 R' U2 F L' D R U' D2 U' B2 R R L L' D' B2 R' U F B L2 R'",
+"facelets": "RBUFUBBLLFLBBRDBUURFDRFRLDRDLDBDLUULDDUULFFDBLUFRBFFRR",
+"kociemba": "R' D' B' U F U L D2 R F2 B' R2 F2 D' L2 F2 U' F2 D' R2 L2"
+},
+{
+"scramble": "R2 F D2 U U' U2 D2 D2 L' L' U2 B2 U2 F U' R' L2 L2 L F2 L U' B B' L R2 D L2 B' U R L2 F D' U' L' R' B2 U' L",
+"facelets": "BLFFUBURBLDRFRBDBRFFDDFUBFBUDRRDRDDFRLLBLRFULUUUUBLDLL",
+"kociemba": "R F2 B' D' B2 L D' B' L2 U R U2 B2 U R2 L2 D2 F2 D B2 D'"
+},
+{
+"scramble": "R'",
+"facelets": "UUBUUBUUBRRRRRRRRRFFUFFUFFUDDFDDFDDFLLLLLLLLLDBBDBBDBB",
+"kociemba": "R"
+},
+{
+"scramble": "U' F' D2 F' D2 L' D' F U2 L R B'",
+"facelets": "UFRUUFBUBLDDLRLURDURDUFUUBRRDBRDBLRRFBLBLFDDFBLLDBLFFF",
+"kociemba": "U' L U R' U L2 D' B2 U D' F D B2 U D2 R2 B2 R2 U' F2 D"
+},
+{
+"scramble": "D B2 F U D L' B2 D L2 F2 L' B' F' R L' U2 L F D2 L D' B' B L' B L2 F2 F' R2 B2 L' B2 L' F' L U' L' D2 F L2",
+"facelets": "FBURULLLURDBBRDBLBFBFRFULUDULLFDFBUURBDRLDRUFLDDFBFRRD",
+"kociemba": "U D2 L' U' B' U R F' L U2 F' L2 B2 L2 D F2 U2 L2 F2 U' L2"
+},
+{
+"scramble": "F2 U R R' L' D D2 R' U2 U U D",
+"facelets": "LUFFUBFULBRDBRBLRUURUDFUDFFBUUBDDRFRFRRFLLDLLRLDDBDBLB",
+"kociemba": "D' R D L U' F2"
+},
+{
+"scramble": "L' B2 B D F' U U' B D2 D B R2",
+"facelets": "DDBFUDRRDLBURRBBRBFFFFFBRFLBDULDULLDFLUULUFDDRRRLBBLUU",
+"kociemba": "R2 B' D F B' D' B L"
+},
+{
+"scramble": "F2 R U' R D' U2 D U B' D D' U'",
+"facelets": "DUULUULFFDBBRRDRRDDLLFFBFFBUUUDDUUFBFBBDLRLLRLLRRBBRDF",
+"kociemba": "U B U R' U R' F2"
+},
+{
+"scramble": "F2 U D D2 U' B2 L D F U L2 F'",
+"facelets": "DBBUUDRDDLLULRLURRFFFRFFLULBFFLDDBDDFBUFLUDUURRRBBRBBL",
+"kociemba": "F L2 U' F' D' L' B2 D F2"
+},
+{
+"scramble": "U2 R' U' B L2 F' D2 L' R2 L2 R2 D'",
+"facelets": "LRRFUUFLLBBFDRDRRLDUUDFFFFDUUBLDBRRBULLRLLBBRDDFBBFDUU",
+"kociemba": "D L' D2 F L2 B' U R U2"
+},
+{
+"scramble": "L2",
+"facelets": "DUUDUUDUURRRRRRRRRBFFBFFBFFUDDUDDUDDLLLLLLLLLBBFBBFBBF",
+"kociemba": "L2"
+},
+{
+"scramble": "L' F' B' R2 B2",
+"facelets": "RRRFUDRRRURDURDFRBFFBFFBDDULLLBDULLLDLUDLUBLFBBFBBFUUD",
+"kociemba": "F B' L U' D' F2 B2 L2 F2 B2 U D R2"
+},
+{
+"scramble": "R' L' F' U2 R R2 L' B' B2 U2 F' B'",
+"facelets": "DRBDUFDLLUUULRUUDDFFFFFDLBBDLLUDFUDFRRRRLRFLBRUBBBBLBR",
+"kociemba": "R2 F2 R2 B' R' L2 F B L2 U R2 L2 F2 B2 U F2 U' D'"
+},
+{
+"scramble": "D2 D2 U' D2 D2 F2 D' U' D2 F' D F' D L B' L2 U F' F' F2 F R U R U2",
+"facelets": "FFLUURBDBUFBURLUURRLLRFFFBLRDFBDLFRDDBURLDRLDDDLFBUBBU",
+"kociemba": "R' L2 B L B2 R D' F' U F L2 U R2 F2 U2 D' R2 F2 D2 F2"
+},
+{
+"scramble": "L2 D B2 L2 B2",
+"facelets": "DUDDUUUUURRLRRLBFFBFFBFFRLLDUUDDDDDULBRLLRBLFBBFBBFLRR",
+"kociemba": "B2 L2 B2 D' L2"
+},
+{
+"scramble": "F",
+"facelets": "UUUUUULLLURRURRURRFFFFFFFFFRRRDDDDDDLLDLLDLLDBBBBBBBBB",
+"kociemba": "F'"
+},
+{
+"scramble": "D",
+"facelets": "UUUUUUUUURRRRRRFFFFFFFFFLLLDDDDDDDDDLLLLLLBBBBBBBBBRRR",
+"kociemba": "D'"
+},
+{
+"scramble": "B",
+"facelets": "RRRUUUUUURRDRRDRRDFFFFFFFFFDDDDDDLLLULLULLULLBBBBBBBBB",
+"kociemba": "B'"
+},
+{
+"scramble": "U2",
+"facelets": "UUUUUUUUULLLRRRRRRBBBFFFFFFDDDDDDDDDRRRLLLLLLFFFBBBBBB",
+"kociemba": "U2"
+},
+{
+"scramble": "B' U D2 B F' F2 B' R D' R' B2 R2 D2 U D2 D' D2 B U' U D F2 D2 L R' R2 F U D' U' D U' L2 U' L R' F F2 L L",
+"facelets": "LFRRUDRUFDRDDRLLUFUFLUFFFBULRBUDLDDRDFBBLRRBUBLBBBDULF",
+"kociemba": "U R' F' B R' F' L U2 L' B R U L2 U B2 U B2 L2 D' R2 D2"
+},
+{
+"scramble": "R' L' R R L' B D' L2 D' R R' D B2 R2 F2 U2 F B' D2 U' R' D' B R' U' B' U' F' F B U' D R2 R2 U F U2 F F' L'",
+"facelets": "FUDDUDDRUBFLLRBUULRFRRFDFRBRBLFDLULFDRBBLUFLDBFLUBDUBR",
+"kociemba": "R F2 R2 B' R2 U2 F' U' B2 R2 L' D' R2 L2 B2 U R2 U' F2 D' R2"
+},
+{
+"scramble": "F2 B2 R F2 L2 D2 D2 D B2 F' R2 F2 B2 F' L B2 U' D2 U2 L D B' D B2 F F R' R2 R' R' B U B2 D' R' B R2 L' R' D'",
+"facelets": "FRFFULLRBDDRLRDBFRFBRDFBLBLDUUUDLLUBRRDDLFFFBUUDBBRULU",
+"kociemba": "F2 D' R D' F R2 B D' L' D2 F' L2 F2 U2 F2 D' F2 U' B2 D' B2"
+},
+{
+"scramble": "D2 D U' D' R2 L2 L2 B' F' B B2 F2",
+"facelets": "UDDUUDRLBULRURLDFBBFLBFLRBFFRLDDUDUUFBDRLDLRUFFLBBFRRB",
+"kociemba": "F' B2 R2 U D2"
+},
+{
+"scramble": "R2",
+"facelets": "UUDUUDUUDRRRRRRRRRFFBFFBFFBDDUDDUDDULLLLLLLLLFBBFBBFBB",
+"kociemba": "R2"
+},
+{
+"scramble": "R D R2 R' L'",
+"facelets": "FUDFUDLULFRRFRRDRRDFDDFDBLBRDRBDUBBULLBLLBLLUFBUFBUFRU",
+"kociemba": "R' L D' R'"
+},
+{
+"scramble": "D F2 F2 U2 U' D' B D2 L' B' D U2",
+"facelets": "UUBUUFFFULLDRRRDBLUUBDFFDURLLFDDLDDFBBRDLRBBFLRRBBFULR",
+"kociemba": "U2 D' B L D2 B' U'"
+},
+{
+"scramble": "F B L R' L' R' L2 F B' R2 F' F' L2 B L F' D R' U2 F' L2 U2 L U U2 U2 F2 R U' U L D R2 R' R U' D R F2 L'",
+"facelets": "RRULURFDFUURFRBLULRRRLFRFUULFBDDBDFBBBDLLUFLUBBDDBFDDL",
+"kociemba": "U R' D' R2 F D2 R' D2 B' R2 D B U2 D R2 F2 L2 B2 L2 D L2 D'"
+},
+{
+"scramble": "B2 B D2 D U' D F U R R2 R U'",
+"facelets": "LUULUULLBLFFURUURUFFDFFLFFLRRFDDDRRRBBDDLDDLDRRUBBBBBB",
+"kociemba": "F' U B"
+},
+{
+"scramble": "B",
+"facelets": "RRRUUUUUURRDRRDRRDFFFFFFFFFDDDDDDLLLULLULLULLBBBBBBBBB",
+"kociemba": "B'"
+},
+{
+"scramble": "U'",
+"facelets": "UUUUUUUUUFFFRRRRRRLLLFFFFFFDDDDDDDDDBBBLLLLLLRRRBBBBBB",
+"kociemba": "U"
+},
+{
+"scramble": "D D",
+"facelets": "UUUUUUUUURRRRRRLLLFFFFFFBBBDDDDDDDDDLLLLLLRRRBBBBBBFFF",
+"kociemba": "D2"
+},
+{
+"scramble": "D F' R2 R U D' U2 B R2 D' U' D2",
+"facelets": "LDFFUUUUULLUDRRDDBBBBFFBRFFDLLLDLRRRDDRBLUUBFLRBUBRDFF",
+"kociemba": "U D' R2 B' U D R F D'"
+},
+{
+"scramble": "R2 B2 R L2 U2 R D R' B L' U' L R2 L2 U' D B' D' F' L' U' D F D' D2 R' L' R' L2 U F D2 B2 R' F B' D L L B2",
+"facelets": "RLBBURULLUUUFRUBFDLFFLFDBRRLDDRDRFBFFDBBLDDBDRUUFBLLUR",
+"kociemba": "U B2 R' B R' B2 R' D F' U L' B R2 B2 U2 D F2 L2 D2 R2 F2 R2"
+},
+{
+"scramble": "U2 B2",
+"facelets": "DDDUUUUUULLLRRLRRRBBBFFFFFFDDDDDDUUURRRRLLLLLBBBBBBFFF",
+"kociemba": "B2 U2"
+},
+{
+"scramble": "B2 F",
+"facelets": "DDDUUULLLURLURLURLFFFFFFFFFRRRDDDUUURLDRLDRLDBBBBBBBBB",
+"kociemba": "F' B2"
+},
+{
+"scramble": "R B' R' R2 R' B B2 B2 F D B L2 L2 L' U' U' U' L U R2 B F D2 F2 D2 R2 D2 R' D2 U2 L U2 L' B R R2 F' U' U R",
+"facelets": "UBRLURUUFLBFDRFFDBLLUBFFUULRRDBDRBRRBDBULUDLFDDRLBFDFL",
+"kociemba": "R D' B2 L F' D' R' U F B R' B2 U' D B2 U F2 U B2 D' L2"
+},
+{
+"scramble": "L' B2",
+"facelets": "DDBFUUFUURRLRRLRRLDFFDFFDFFBDDBDDUUFRLLRLLRLLUBBUBBUBB",
+"kociemba": "B2 L"
+},
+{
+"scramble": "L' R' R D' D' F U B' U B2 U' R2",
+"facelets": "LLRRUBUULFLUDRURBBFRDBFFUFDLRBDDURLUDBLFLDFRBFUBFBLRDD",
+"kociemba": "R2 U B2 U' B U' F' D2 L"
+},
+{
+"scramble": "U2 B' U2 U F R2 F D' L' U2 L2 D2",
+"facelets": "UDLBUFUUFRRFLRUURLRLDLFFDLRRDBRDDBUDLDFFLBDBBUFBRBUFBL",
+"kociemba": "R2 D2 L D' B U' F R2 U B D' B2 D' F2 U' B2 R2 U L2 D'"
+},
+{
+"scramble": "U'",
+"facelets": "UUUUUUUUUFFFRRRRRRLLLFFFFFFDDDDDDDDDBBBLLLLLLRRRBBBBBB",
+"kociemba": "U"
+},
+{
+"scramble": "R D U B R",
+"facelets": "BRRUUDFFLFRUFRBBBBRRDFFDLLUDDRDDRFLRUFDULLUBBFULUBLDBL",
+"kociemba": "R' B' U' D' R'"
+},
+{
+"scramble": "U U' R F2 U",
+"facelets": "BUUDUUDFFUBBLRRLRRLRRDFFDFFFUUDDBDDBDFFLLRLLRLLRUBBUBB",
+"kociemba": "U' F2 R'"
+},
+{
+"scramble": "L L2 F L F",
+"facelets": "UUUUUUBLLURRLRRLRRLFFFFDFFDUUFFDDFDDLLDLLRDDRBBBBBBBBR",
+"kociemba": "F' L' F' L"
+},
+{
+"scramble": "U2 R L' B2 U F B B R R2 L2 B' R' L' D' U' B F' R' D2 B' F2 R' R' D'",
+"facelets": "DFBDURDLURDUFRUURULBFLFRBLBDFLLDBLBLFFFBLDBURRURRBUFDD",
+"kociemba": "R2 F' L' B' R' D L' F2 L' B L' U D R2 U R2 L2 F2 D R2 F2"
+},
+{
+"scramble": "B2",
+"facelets": "DDDUUUUUURRLRRLRRLFFFFFFFFFDDDDDDUUURLLRLLRLLBBBBBBBBB",
+"kociemba": "B2"
+},
+{
+"scramble": "L2 D'",
+"facelets": "DUUDUUDUURRRRRRBBFBFFBFFRRRDDDDDDUUULLLLLLBFFBBFBBFLLL",
+"kociemba": "D L2"
+},
+{
+"scramble": "B2 D' D F2 D",
+"facelets": "DDDUUUDDDLRLLRLFFFFFFFFFRLRUDUUDUUDURLRRLRBBBBBBBBBLRL",
+"kociemba": "D' F2 B2"
+},
+{
+"scramble": "L D2",
+"facelets": "BUUBUUBUURRRRRRLLLUFFUFFBBDDDFDDFDDFLLLLLLRRRBBDBBDUFF",
+"kociemba": "D2 L'"
+},
+{
+"scramble": "B'",
+"facelets": "LLLUUUUUURRURRURRUFFFFFFFFFDDDDDDRRRDLLDLLDLLBBBBBBBBB",
+"kociemba": "B"
+},
+{
+"scramble": "U' L' F' U2 D",
+"facelets": "RRFUUFUULBLUDRRDDDRRULFFBLFRBLDDLDDLDFFBLUBBULFFBBUBRR",
+"kociemba": "U2 D' F L U"
+},
+{
+"scramble": "D' B R L' B2",
+"facelets": "LLBFUFRURBRUBRLDDLDFDDFDLRFBDLBDLFRFDLFRLFRUURBBUBUUBU",
+"kociemba": "B2 R' L B' D"
+},
+{
+"scramble": "D2 D'",
+"facelets": "UUUUUUUUURRRRRRFFFFFFFFFLLLDDDDDDDDDLLLLLLBBBBBBBBBRRR",
+"kociemba": "D'"
+},
+{
+"scramble": "U2",
+"facelets": "UUUUUUUUULLLRRRRRRBBBFFFFFFDDDDDDDDDRRRLLLLLLFFFBBBBBB",
+"kociemba": "U2"
+},
+{
+"scramble": "D' F' D2 F R' R F' L R' D2 U' F' L2 D' U' B' L D2 L U2 R2 D R L2 L'",
+"facelets": "RRFDUFDBFLRDDRBBLDRLURFFRRLUBUBDFBLFFLBULUDUBRDUDBFLUL",
+"kociemba": "U2 F L' U' L U2 L B2 L' B' R' D L2 U2 D2 F2 L2 U' R2 L2 F2"
+},
+{
+"scramble": "L' R2 B2 D U U2 L2 D' B U L R",
+"facelets": "RUURUBUUBRRFRRUBDRFFUFFUFFLDDUFDBDLDDDLLLLLRLRBFLBBBDB",
+"kociemba": "R' L' U' B' U R2 U2 F2 U2 L U' D' L2 U D L2"
+},
+{
+"scramble": "U B' L L2 F' R' L U2 D2 R' F U'",
+"facelets": "BDURULLLBDFBLRURBFUURBFBLUUDFFFDUFLLRFFDLRDDBLRURBBDDR",
+"kociemba": "U F' L F2 B' L F R2 F2 R2 L2 B2 L2 D2 R2 L2 U"
+},
+{
+"scramble": "F' D' R B U' B' D' L U' U2 F F'",
+"facelets": "BBFUUURRUBBLBRFBLUFFRRFDDRRFBDFDDBLLULURLUDURDLLDBDFFL",
+"kociemba": "U' L' D B U B' R' D F"
+},
+{
+"scramble": "B2 B' D B' R L2 L R R R2 D2 D2",
+"facelets": "FUFFUFUULFRRFRRRRRLFDLFDFLDRDBRDBDDBLLBLLBLDDUBUUBUUBB",
+"kociemba": "R L B D' B' R2 U' R2 U F2 D' F2 D R2"
+},
+{
+"scramble": "L R' U L U L' B' U' B B B2 L'",
+"facelets": "UBBUUUUUBRBDRRDRRDFFUFFURFUDDFBDFDRFLLLBLLBDFLLBLBRLDR",
+"kociemba": "L2 F L' B L U' F' R L2"
+},
+{
+"scramble": "L U'",
+"facelets": "UUUUUUBBBUFFRRRRRRLLLUFFUFFFDDFDDFDDBBDLLLLLLRRRBBDBBD",
+"kociemba": "U L'"
+},
+{
+"scramble": "R' D' D2 L D",
+"facelets": "RUBBUBBUBRRRRRRULLUFUUFUBLLLFFFDDFDDDLLBLLRRDDBFDBDFFU",
+"kociemba": "D' L' D' R"
+},
+{
+"scramble": "B' R' F D B' B' F U F' L' D L'",
+"facelets": "FUURUFDLLURBURDBLFRFFLFFLRUDDRDDDRRRDBBBLBFFBLLLBBUUUD",
+"kociemba": "D2 L2 F' D2 B2 D B' D' R' B2 R2 U B2 R2 D R2 B2 R2 U'"
+},
+{
+"scramble": "B2 F' B U' B'",
+"facelets": "DDBLURLURFFLDRUDRRDLUFFFFFFLLLDDDUUFRBBRLURLUUBBRBBDBB",
+"kociemba": "B U F B"
+},
+{
+"scramble": "L' U' L U R U' D F2 U2 B D2 B L' B2 L' U U U2 B' B' F' D F F' F2 B L2 B U B F' L2 U2 L B L2 L2 B F2 L'",
+"facelets": "BRDUUDBBLUFFBRFUUUDRFLFDFUFRFRBDRLFBRBRULDBLDLDULBLLRD",
+"kociemba": "U2 D' F' B' L U2 R D B U' L D2 L2 D' F2 U' L2 U L2 F2 U2"
+},
+{
+"scramble": "U' R",
+"facelets": "UULUUFUUFRRFRRFRRFLLDFFDFFDDDBDDBDDRBBBLLLLLLURRUBBUBB",
+"kociemba": "R' U"
+},
+{
+"scramble": "B R2 D2 L' L' U' L' F F' F' B2 U'",
+"facelets": "RUUDUDDBBDBBLRBFLFLURRFBRUUULLFDDLDRDFFRLUBLBLFFRBFURD",
+"kociemba": "U F B2 L U R2 U2 R2 F U2 F2 U F2 R2 L2 B2 D B2 D2"
+},
+{
+"scramble": "F2 L B' F' L' D2 R' R2 F' D L' B F B' D R' D' U' L2 F D2 D2 L2 B B'",
+"facelets": "LULLUUUDDLLFFRBLFBRFFRFLFFBRUDBDRRBUBDFBLDDLDURURBDRUB",
+"kociemba": "R' D' F' L2 U' R F D' F B R' U' R2 F2 B2 U' L2 U R2 D R2"
+},
+{
+"scramble": "R U' L F B D' D' D' R2 L2 B' B2 U2 U' B2 F L' U B2 F D2 B' D U' R2 B' F2 D L B' F' D2 U' R2 F2 D' F R U L'",
+"facelets": "FLBBULRFRDFURRLLUDFDFBFUBFFUUUBDBRFLDDUDLRDLLRULDBRBRB",
+"kociemba": "U B D' F D2 R B D' R L F U' L2 B2 U R2 L2 F2 D2 F2 D2"
+},
+{
+"scramble": "F B' L R2 F2 D2 B' L D' L2 D2 F2 L2 D2 U' L' L2 F' D' D' U2 F' F2 L B2",
+"facelets": "RDBFUUDUUFLUDRBUDDBFLBFRRDBDFLFDBRRFBLLLLUURFRLDRBBLUF",
+"kociemba": "U R2 L D' F D F B R L U B' R2 U' F2 U2 F2 U L2 U' F2 U'"
+},
+{
+"scramble": "B2 B2 B' D L2 B' L' R D F' L' U' D' L D2 F R U L D R2 U F' F F2 U' D' L' B' F' L U D2 L L B2 L R' U' F'",
+"facelets": "UFFDUBRLRURRBRULFFBUBBFUDUBFRDBDRBLLFRDFLDLLRUDLFBLDDU",
+"kociemba": "R' F' D2 B U' R2 U2 D' L' F R' D' R2 L2 U' B2 U2 B2 L2 F2 R2"
+},
+{
+"scramble": "B'",
+"facelets": "LLLUUUUUURRURRURRUFFFFFFFFFDDDDDDRRRDLLDLLDLLBBBBBBBBB",
+"kociemba": "B"
+},
+{
+"scramble": "F U'",
+"facelets": "UULUULUULFFFURRURRLLDFFFFFFRRRDDDDDDBBBLLDLLDURRBBBBBB",
+"kociemba": "U F'"
+},
+{
+"scramble": "R' B2 D D' D2 F' U' D R U F' R2 D' U R2 D' F F U2 D' R2 R' R F R'",
+"facelets": "FDBDUUDFUFBUFRLBUDRRLFFURRLFUUBDLDBLRLBRLDFLURBDFBDBRL",
+"kociemba": "R2 U' L2 D L' F2 R D2 B' R' B' U2 L2 B2 R2 L2 U L2 U F2 U2"
+},
+{
+"scramble": "U2 R2 U2 F2 L' D' F F2 D' R2 D R' B U2 B' B D' U B2 B' R' L' L F2 L",
+"facelets": "RUFUUFRFDBURDRDULUBRLBFFDRRLBBLDBUUBDLDDLDLFFURFRBLLBF",
+"kociemba": "U L2 U2 F B' L' U' L2 B2 D2 L F U2 R2 D2 B2 R2 F2 B2 D L2 F2"
+},
+{
+"scramble": "D U2",
+"facelets": "UUUUUUUUULLLRRRFFFBBBFFFLLLDDDDDDDDDRRRLLLBBBFFFBBBRRR",
+"kociemba": "U2 D'"
+},
+{
+"scramble": "R2 D' B2 F' U'",
+"facelets": "DDFDURDURBBRURLUBLBLDFFRFFRLLBDDDDUULLLRLURFUURFBBFBBF",
+"kociemba": "U F B2 D R2"
+},
+{
+"scramble": "U2 L U B D",
+"facelets": "DRRUUUUUUFFDRRDUFFLLLUFFFLRUFBLDDLDDBBBBLRDDRBBLBBLRRF",
+"kociemba": "D' B' U' L' U2"
+}
+]

@@ -1,0 +1,6 @@
+{
+ "positions_3x3": "43252003274489856000",
+ "formula_3x3": "8! * 3^7 * 12! * 2^11 / 2",
+ "positions_2x2_fixed_corner": "3674160",
+ "formula_2x2": "7! * 3^6"
+}

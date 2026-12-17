@@ -1,0 +1,83 @@
+{
+ "about": "Blindfolded solving: the letters, the Old Pochmann swaps and setups, and the M2 table, each from a page that was opened, for web/bld.js and tests/js/bld.test.js to check.",
+ "lettering": {
+  "name": "Speffz",
+  "source": "https://www.speedsolving.com/wiki/index.php/Speffz",
+  "retrieved": "2026-12-14",
+  "rules": "The page's rules, which web/bld.js turns into letters: faces in the order U L F R B D; on each face, pieces lettered clockwise as seen looking at the face, starting as close to its upper-left corner as possible; starting corners UBL, LBU, FLU, RFU, BRU, and DLF; the D face read after an x2 rotation. Corners and edges are lettered separately, each A to X."
+ },
+ "op": {
+  "name": "Old Pochmann",
+  "source": "https://jperm.net/bld",
+  "retrieved": "2026-12-14",
+  "note": "J Perm's blindfolded tutorial: its edge swap is the T-perm and its corner swap the Y-perm without its first and last moves. Setups marked from_page are the ones the page's two example solves use; the rest were found by Cubeology's own search (the shortest, using only the moves the page allows for that piece type) and are listed under found_by_search. tests/js/bld.test.js checks every setup, the page's two example solves move for move, and random cubes.",
+  "hold": "The page holds white on top and green in front; letters name places, not colors, so any scheme works.",
+  "edge_buffer": "B",
+  "edge_target": "D",
+  "edge_swap": "R U R' U' R' F R2 U' R' U' R U R' F'",
+  "edge_moves": ["L", "Lw", "D", "Dw"],
+  "corner_buffer": "E",
+  "corner_target": "V",
+  "corner_swap": "R U' R' U' R U R' F' R U R' U' R' F R",
+  "corner_moves": ["D", "F", "R"],
+  "parity": "R U' R' U' R U R D R' U' R D' R' U2 R' U'",
+  "edge_setups_from_page": {
+   "D": "", "E": "L Dw' L", "H": "Dw L'", "I": "Lw D' L2", "J": "Dw2 L", "K": "Lw D L2", "L": "L'", "N": "Dw L",
+   "O": "D' Lw D L2", "P": "Dw' L'", "Q": "Lw' D L2", "R": "L", "S": "Lw' D' L2", "U": "D' L2", "V": "D2 L2",
+   "W": "D L2", "X": "L2"
+  },
+  "corner_setups_from_page": {
+   "C": "F2 D", "D": "F2", "F": "F' D", "I": "F R'", "M": "F", "N": "R' F", "O": "R2 F", "P": "R F", "Q": "R D'",
+   "S": "D F'", "U": "D", "V": "", "W": "D'", "X": "D2"
+  },
+  "found_by_search": {
+   "edge_setups": { "A": "Lw2 D' L2", "C": "Lw2 D L2", "F": "Dw' L", "G": "L Dw L'", "T": "Dw2 L'" },
+   "corner_setups": { "B": "R2", "G": "F'", "H": "D' R", "J": "R'", "K": "D' F'", "L": "D2 R", "T": "R" }
+  },
+  "examples": [
+   {
+    "scramble": "B2 R2 B2 L U2 R' B2 R2 B2 R' U' B' F L' B D R B2 D B' D' U",
+    "edges": "QU SR NX IV PR DE",
+    "corners": "MW QX MD UI VP",
+    "parity": false
+   },
+   {
+    "scramble": "U' L2 D' U R2 B' D' U' L2 B2 R' U' B' F' L U2 F R2 U'",
+    "edges": "KD IE XO WJ HL QN X",
+    "corners": "OU SC VN QI F",
+    "parity": true
+   }
+  ]
+ },
+ "m2": {
+  "name": "M2",
+  "source": "https://www.speedsolving.com/wiki/index.php/M2/R2",
+  "retrieved": "2026-12-14",
+  "note": "The page's M2 table, one algorithm per target (the first it gives for the three extra M-slice targets). A target is written as the page writes it: the first letter is the face its sticker is on. The buffer is DF (the page names DFr as the buffer of r2, its 4x4 form); M2 swaps DF with UB. Two rules here are Cubeology's, checked on random cubes in tests/js/bld.test.js rather than taken from the page: after an odd number of targets, UF and DB trade algorithms, and so do FU and BD; and the corners are solved first with Old Pochmann, so the edges are traced on the cube as it is after them and never need a parity step.",
+  "buffer": "DF",
+  "targets": {
+   "UB": "M2",
+   "FR": "U R U' M2 U R' U'",
+   "DR": "U R2 U' M2 U R2 U'",
+   "BR": "U R' U' M2 U R U'",
+   "UR": "R' U R U' M2 U R' U' R",
+   "FL": "U' L' U M2 U' L U",
+   "DL": "U' L2 U M2 U' L2 U",
+   "BL": "U' L U M2 U' L' U",
+   "UL": "L U' L' U M2 U' L U L'",
+   "RU": "x' U' R U M2 U' R' U x",
+   "RF": "x' U' R2 U M2 U' R2 U x",
+   "RD": "x' U' R' U M2 U' R U x",
+   "RB": "x' R' U' R U M2 U' R' U R x",
+   "LU": "x' U L' U' M2 U L U' x",
+   "LF": "x' U L2' U' M2 U L2 U' x",
+   "LD": "x' U L U' M2 U L' U' x",
+   "LB": "x' L U L' U' M2 U L U' L' x",
+   "DB": "M U2 M U2",
+   "UF": "U2 M' U2 M'",
+   "FU": "D M' U R2 U' M U R2 U' D' M2",
+   "BU": "U B' R U' B M2 B' U R' B U'",
+   "BD": "M2' D U R2 U' M' U R2 U' M D'"
+  }
+ }
+}

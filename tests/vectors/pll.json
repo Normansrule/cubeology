@@ -1,0 +1,112 @@
+{
+ "source": "https://www.speedsolving.com/wiki/index.php/PLL",
+ "retrieved": "2026-12-01",
+ "note": "One algorithm per case: the one the page cites for it, or else the first it lists. The groups (edges only, corners only, both) are the page's section headings. cube-core checks every algorithm; nothing here is trusted as written.",
+ "cases": [
+  {
+   "name": "H",
+   "group": "edges",
+   "alg": "M2' U M2' U2 M2' U M2'"
+  },
+  {
+   "name": "Ua",
+   "group": "edges",
+   "alg": "M2 U M' U2 M U M2"
+  },
+  {
+   "name": "Ub",
+   "group": "edges",
+   "alg": "M2 U' M' U2 M U' M2"
+  },
+  {
+   "name": "Z",
+   "group": "edges",
+   "alg": "M2' U2 M U' M2' U' M2' U' M"
+  },
+  {
+   "name": "Aa",
+   "group": "corners",
+   "alg": "(x) R' U R' D2 R U' R' D2 R2 (x')"
+  },
+  {
+   "name": "Ab",
+   "group": "corners",
+   "alg": "(y' x) R2 D2 R U R' D2 R U' R (x')"
+  },
+  {
+   "name": "E",
+   "group": "corners",
+   "alg": "(y x') (R U' R' D) (R U R' D') (R U R' D) (R U' R' D') (x)"
+  },
+  {
+   "name": "F",
+   "group": "both",
+   "alg": "(y) R' U' F' (R U R' U') R' F R2 (U' R' U') R U R' U R"
+  },
+  {
+   "name": "Ga",
+   "group": "both",
+   "alg": "(y) R2 U (R' U R' U') R U' R2 (D U' R' U) R D'"
+  },
+  {
+   "name": "Gb",
+   "group": "both",
+   "alg": "R' U' R U D' R2 U R' U R U' R U' R2 D"
+  },
+  {
+   "name": "Gc",
+   "group": "both",
+   "alg": "(y) R2 U' R U' R U R' U R2 D' U R U' R' D"
+  },
+  {
+   "name": "Gd",
+   "group": "both",
+   "alg": "(y2) D' R U R' U' D R2 U' R U' R' U R' U R2"
+  },
+  {
+   "name": "Ja",
+   "group": "both",
+   "alg": "(y2) x R2' F R F' R U2 r' U r U2 x'"
+  },
+  {
+   "name": "Jb",
+   "group": "both",
+   "alg": "R U R' F' R U R' U' R' F R2 U' R' U'"
+  },
+  {
+   "name": "Na",
+   "group": "both",
+   "alg": "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"
+  },
+  {
+   "name": "Nb",
+   "group": "both",
+   "alg": "(R' U L' U2 R U' L)2 U"
+  },
+  {
+   "name": "Ra",
+   "group": "both",
+   "alg": "(y') R U' R' U' R U R D R' U' R D' R' U2 R'"
+  },
+  {
+   "name": "Rb",
+   "group": "both",
+   "alg": "R' U2 R U2 R' F (R U R' U') R' F' R2' U'"
+  },
+  {
+   "name": "T",
+   "group": "both",
+   "alg": "R U R' U' R' F R2 U' R' U' R U R' F'"
+  },
+  {
+   "name": "V",
+   "group": "both",
+   "alg": "(y) R' U R' U' R D' R' D R3 U D' R2 U' R2' D R2"
+  },
+  {
+   "name": "Y",
+   "group": "both",
+   "alg": "F R U' R' U' R U R' F' (R U R' U') (R' F R F')"
+  }
+ ]
+}

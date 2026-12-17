@@ -1,0 +1,16 @@
+[package]
+name = "cube-wasm"
+description = "Cubeology's core for the browser: plain extern \"C\" functions over one buffer protocol, no wasm-bindgen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cube-core = { path = "../cube-core", features = ["json"] }

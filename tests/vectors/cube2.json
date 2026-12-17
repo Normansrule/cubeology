@@ -1,0 +1,33 @@
+{
+ "about": "The 2x2: algorithms for the beginner method and for Ortega, from pages that were opened, for web/nxn.js to check on its 2x2 (tests/js/cube2.test.js). The first layer uses the trigger from trainer-algs.json.",
+ "sources": {
+  "oll": { "url": "https://www.speedsolving.com/wiki/index.php/OLL_(2x2x2)", "retrieved": "2026-12-14" },
+  "pbl": { "url": "https://www.speedsolving.com/wiki/index.php/PBL", "retrieved": "2026-12-14" },
+  "ortega": { "url": "https://www.speedsolving.com/wiki/index.php/Ortega_Method", "retrieved": "2026-12-14" }
+ },
+ "note": "OLL: for each of the page's seven cases, the first algorithm it lists without a mark; the page says unmarked algorithms do not affect the bottom layer, so they serve the beginner method and Ortega alike. PBL: for each of the page's eight cases, the first algorithm it lists. The page names a case by its two layers, top first, with a code such as 1+4; Cubeology reads the code as the number of sides on which a layer's two stickers already match (4 for a solved layer, 1 for an adjacent swap, 0 for a diagonal swap) and checks it from each algorithm's own case. The page notes that its J-perm and Y-perm affect only the top layer, so the beginner method uses its T-perm and Y-perm to place the top corners.",
+ "oll": [
+  { "name": "Sune", "alg": "(R U R' U) (R U2' R')" },
+  { "name": "Anti-Sune", "alg": "R U2 R' U' R U' R'" },
+  { "name": "L", "alg": "(y') (F' U F) (U R U' R')" },
+  { "name": "U", "alg": "(y2) F (R U R' U') F'" },
+  { "name": "H", "alg": "R2 U2' R' U2 R2" },
+  { "name": "T", "alg": "(y) (R U R' U') (F' U' F)" },
+  { "name": "Pi", "alg": "(y) R U2 R2 U' R2 U' R2 U2 R" }
+ ],
+ "pbl": [
+  { "code": "1+4", "name": "Adjacent swap on top", "alg": "y R' F R F' R U2 R' U R U2 R'" },
+  { "code": "0+4", "name": "Diagonal swap on top", "alg": "R U' R' U' F2 U' R U R' U F2" },
+  { "code": "1+1", "name": "Adjacent swaps on both layers", "alg": "R2 U' B2 U2 R2 U' R2" },
+  { "code": "0+0", "name": "Diagonal swaps on both layers", "alg": "R2 F2 R2" },
+  { "code": "1+0", "name": "Adjacent on top, diagonal below", "alg": "R' F R' F2 R U' R" },
+  { "code": "0+1", "name": "Diagonal on top, adjacent below", "alg": "y R2 U R2 U' R2 U R2 U' R2" },
+  { "code": "4+1", "name": "Adjacent swap below", "alg": "y R2 U' R' U R' F2 R F' R' F2" },
+  { "code": "4+0", "name": "Diagonal swap below", "alg": "R U' R' U' F2 U' R U R' U R2 B2" }
+ ],
+ "top_only": [
+  { "name": "T-perm", "code": "1+4", "alg": "y R U R' U' R' F R2 U' R' U' R U R' F'" },
+  { "name": "Y-perm", "code": "0+4", "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'" }
+ ],
+ "cll": "Planned: CLL's cases have not yet been taken from an opened source and checked, so they are not here."
+}

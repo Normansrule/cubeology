@@ -1,0 +1,79 @@
+[
+ {
+  "name": "a scrambled cube",
+  "facelets": "BRLUUUDLFLRBURFFLFRDURFBUDDRRRBDBLFLRFBLLFUDFDBULBUDDB",
+  "solvable": true,
+  "rule": "ok",
+  "detail": "a real cube can reach this pattern"
+ },
+ {
+  "name": "the solved cube",
+  "facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solvable": true,
+  "rule": "ok",
+  "detail": "a real cube can reach this pattern"
+ },
+ {
+  "name": "one corner twisted",
+  "facelets": "UUUUUUUURFRRRRRRRRFFUFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solvable": false,
+  "rule": "twist",
+  "detail": "the corner twists add up to 2, not a multiple of 3: one corner is twisted in place"
+ },
+ {
+  "name": "one edge flipped",
+  "facelets": "BRLUUUDLFLRBURFFLFRDURFBURDRDRBDBLFLRFBLLFUDFDBULBUDDB",
+  "solvable": false,
+  "rule": "flip",
+  "detail": "the edge flips add up to 7, an odd number: one edge is flipped in place"
+ },
+ {
+  "name": "two edges swapped",
+  "facelets": "UUUUUUUUURFRRRRRRRFRFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solvable": false,
+  "rule": "parity",
+  "detail": "the corners and the edges are not both in even or both in odd order: two pieces are swapped"
+ },
+ {
+  "name": "two stickers swapped",
+  "facelets": "RRLUUUDLFLBBURFFLFRDURFBUDDRRRBDBLFLRFBLLFUDFDBULBUDDB",
+  "solvable": false,
+  "rule": "pieces",
+  "detail": "the corner at position 2 has colors RRU, which no corner has"
+ },
+ {
+  "name": "a sticker repainted",
+  "facelets": "RUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solvable": false,
+  "rule": "counts",
+  "detail": "each of six colors must appear exactly 9 times"
+ },
+ {
+  "name": "two centers swapped",
+  "facelets": "UUUURUUUURRRRURRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB",
+  "solvable": false,
+  "rule": "pieces",
+  "detail": "the corner at position 0 has its colors in mirror order, which no corner has"
+ },
+ {
+  "name": "too short",
+  "facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBB",
+  "solvable": false,
+  "rule": "counts",
+  "detail": "a pattern has 54 stickers"
+ },
+ {
+  "name": "the scrambled cube in color letters",
+  "facelets": "BROWWWYOGORBWRGGOGRYWRGBWYYRRRBYBOGORGBOOGWYGYBWOBWYYB",
+  "solvable": true,
+  "rule": "ok",
+  "detail": "a real cube can reach this pattern"
+ },
+ {
+  "name": "a corner in mirror order",
+  "facelets": "UUUUUUUUURRBRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLRBBBBBBBB",
+  "solvable": false,
+  "rule": "pieces",
+  "detail": "the corner at position 3 has its colors in mirror order, which no corner has"
+ }
+]

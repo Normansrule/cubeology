@@ -1,0 +1,9 @@
+target/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+# the WebAssembly build, copied next to the page for local testing; CI builds the published one
+web/cube_wasm.wasm
+/site/
+/dist/

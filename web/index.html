@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Cubeology: turn a 3x3 puzzle cube, scramble and solve it step by step, check a cube you enter, learn the algorithms and methods (2x2, 4x4, 5x5, and blindfolded too), and see the permutations underneath.">
+<title>Cubeology: turn, solve, and understand the cube</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the cube</a>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="8.6" height="8.6" rx="1.6" class="l-u"/><rect x="10.7" y="1" width="8.6" height="8.6" rx="1.6" class="l-u"/><rect x="20.4" y="1" width="8.6" height="8.6" rx="1.6" class="l-r"/>
+      <rect x="1" y="10.7" width="8.6" height="8.6" rx="1.6" class="l-f"/><rect x="10.7" y="10.7" width="8.6" height="8.6" rx="1.6" class="l-u"/><rect x="20.4" y="10.7" width="8.6" height="8.6" rx="1.6" class="l-u"/>
+      <rect x="1" y="20.4" width="8.6" height="8.6" rx="1.6" class="l-u"/><rect x="10.7" y="20.4" width="8.6" height="8.6" rx="1.6" class="l-l"/><rect x="20.4" y="20.4" width="8.6" height="8.6" rx="1.6" class="l-u"/>
+    </svg>
+    <div>
+      <p class="name">Cubeology</p>
+      <p class="tagline">Turn it, solve it, and see the math inside it.</p>
+    </div>
+  </div>
+  <p class="engine" id="engine-status" role="status" aria-live="polite">Loading the engine…</p>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div role="tablist" id="tablist">
+    <button role="tab" id="tab-cube" aria-controls="panel-cube" aria-selected="true">Cube</button>
+    <button role="tab" id="tab-enter" aria-controls="panel-enter" aria-selected="false" tabindex="-1">Enter your cube</button>
+    <button role="tab" id="tab-algs" aria-controls="panel-algs" aria-selected="false" tabindex="-1">Algorithms</button>
+    <button role="tab" id="tab-methods" aria-controls="panel-methods" aria-selected="false" tabindex="-1">Methods</button>
+    <button role="tab" id="tab-sizes" aria-controls="panel-sizes" aria-selected="false" tabindex="-1">Other sizes</button>
+    <button role="tab" id="tab-perm" aria-controls="panel-perm" aria-selected="false" tabindex="-1">Permutations</button>
+    <button role="tab" id="tab-sheets" aria-controls="panel-sheets" aria-selected="false" tabindex="-1">Cheat sheets</button>
+  </div>
+</nav>
+
+<main id="main">
+  <p class="notice" id="engine-note" hidden></p>
+
+  <!-- ===================== the cube ===================== -->
+  <section role="tabpanel" id="panel-cube" aria-labelledby="tab-cube">
+    <h1 class="visually-hidden">The cube</h1>
+    <div class="play">
+      <div class="stage">
+        <canvas id="cube-canvas" tabindex="0" role="img" aria-label="The cube. Drag it, or focus it and use the arrow keys, to look around it." aria-describedby="cube-state"></canvas>
+        <p class="visually-hidden" id="cube-state" aria-live="polite"></p>
+        <div class="readouts">
+          <p><span class="label">Time</span> <span id="timer" class="num">0:00.0</span></p>
+          <p><span class="label">Turns</span> <span id="move-count" class="num">0</span></p>
+          <p id="solved-flag" class="flag">Solved</p>
+        </div>
+        <div class="pad" id="move-pad" role="group" aria-label="Turn a face"></div>
+        <details class="more-turns">
+          <summary>Slices, wide turns, and rotations</summary>
+          <div class="pad pad-more" id="move-pad-more" role="group" aria-label="Slices, wide turns, and rotations"></div>
+        </details>
+        <form id="notation-form" class="notation" autocomplete="off">
+          <label for="notation">Type moves</label>
+          <div class="row">
+            <input id="notation" name="notation" spellcheck="false" placeholder="R U R' U'   or   [R, U]   or   (R U)6" aria-describedby="notation-help notation-error">
+            <button type="submit">Do these moves</button>
+          </div>
+          <p class="hint" id="notation-help">Keys: U R F D L B turn a face, with Shift the other way; M E S slices; X Y Z turn the whole cube. Backspace undoes, space plays the next solution step.</p>
+          <p class="error" id="notation-error" role="alert"></p>
+        </form>
+      </div>
+
+      <div class="side">
+        <div class="actions">
+          <button id="btn-scramble" class="primary">Scramble</button>
+          <button id="btn-reset">Reset to solved</button>
+          <button id="btn-undo">Undo</button>
+        </div>
+        <div class="solve-choice" role="group" aria-labelledby="solve-label">
+          <p id="solve-label" class="group-label">Solve it</p>
+          <button id="btn-solve-short">Shortest I can find</button>
+          <button id="btn-solve-lbl">Layer by layer, explained</button>
+          <button id="btn-solve-cfop">CFOP pairs, explained</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section id="solution" class="solution" hidden aria-labelledby="solution-title">
+          <h2 id="solution-title">Solution</h2>
+          <p id="solution-summary" class="summary"></p>
+          <div class="player">
+            <button id="btn-back" aria-label="Back one move">Back</button>
+            <button id="btn-play" aria-label="Play the rest">Play</button>
+            <button id="btn-next" aria-label="Forward one move">Next</button>
+            <button id="btn-close-solution">Close</button>
+          </div>
+          <p class="progress"><span id="solution-progress">0 of 0</span></p>
+          <ol id="solution-steps" class="steps"></ol>
+          <div id="solution-why" class="why" aria-live="polite"></div>
+        </section>
+
+        <section class="ll" aria-labelledby="ll-title">
+          <h2 id="ll-title">Last layer</h2>
+          <p id="ll-readout">Solve the first two layers and Cubeology names the last-layer case here.</p>
+        </section>
+
+        <div class="settings">
+          <label for="speed">Turn speed</label>
+          <select id="speed">
+            <option value="320">Slow</option>
+            <option value="180" selected>Medium</option>
+            <option value="90">Fast</option>
+          </select>
+          <button id="btn-sound" aria-pressed="false">Sound off</button>
+          <button id="btn-view">Reset the view</button>
+        </div>
+
+        <figure class="net-figure">
+          <svg id="net" class="net" role="img" aria-label="All 54 stickers, unfolded"></svg>
+          <figcaption>The cube unfolded: the top above the front, then left, front, right, and back, and the bottom below.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== enter your cube ===================== -->
+  <section role="tabpanel" id="panel-enter" aria-labelledby="tab-enter" hidden>
+    <h1>Enter your cube</h1>
+    <p class="lede">Paint the stickers to match the cube in your hands, then check it. Cubeology says whether a real cube can reach that pattern, and if not, which rule it breaks.</p>
+    <div class="enter">
+      <div>
+        <fieldset class="palette" id="palette">
+          <legend>Paint with</legend>
+        </fieldset>
+        <div id="editor" class="editor" role="group" aria-label="Stickers, laid out as the unfolded cube"></div>
+        <p class="hint">Hold the cube with the yellow center on top and the blue center in front. Number keys 1 to 6 pick a color.</p>
+      </div>
+      <div class="enter-side">
+        <div class="actions">
+          <button id="btn-edit-check" class="primary">Check it</button>
+          <button id="btn-edit-solve">Solve it on the cube</button>
+          <button id="btn-edit-copy">Copy the cube on screen</button>
+          <button id="btn-edit-clear">Start from solved</button>
+        </div>
+        <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+        <div class="examples">
+          <p class="group-label">Try a broken cube</p>
+          <button data-break="twist">Twist one corner</button>
+          <button data-break="flip">Flip one edge</button>
+          <button data-break="swap">Swap two edges</button>
+        </div>
+        <form id="facelets-form" class="facelets-form" autocomplete="off">
+          <label for="facelets">The 54 stickers as letters</label>
+          <input id="facelets" spellcheck="false" aria-describedby="facelets-help">
+          <p class="hint" id="facelets-help">U R F D L B for yellow, red, blue, white, orange, and green, face by face in the order Up, Right, Front, Down, Left, Back, each read row by row. Paste a pattern here and press Read.</p>
+          <button type="submit">Read</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== algorithms ===================== -->
+  <section role="tabpanel" id="panel-algs" aria-labelledby="tab-algs" hidden>
+    <h1>Algorithms</h1>
+    <p class="lede">Every algorithm here was checked by Cubeology's engine before it shipped: it must solve its case and leave the rest of the cube alone. Press Show on the cube to set up the case, then play the algorithm.</p>
+    <div class="subnav" role="group" aria-label="Algorithm sets" id="alg-sets"></div>
+    <div id="alg-intro" class="alg-intro"></div>
+    <div id="alg-list" class="cards"></div>
+  </section>
+
+  <!-- ===================== methods ===================== -->
+  <section role="tabpanel" id="panel-methods" aria-labelledby="tab-methods" hidden>
+    <h1>Methods</h1>
+    <p class="lede">Five ways to solve the cube, from the first one most people learn to the ones speedcubers use, and solving it blindfolded. Each algorithm shown is one Cubeology's engine checks.</p>
+    <div class="subnav" role="group" aria-label="Methods" id="method-sets"></div>
+    <article id="guide" class="guide"></article>
+  </section>
+
+  <!-- ===================== other sizes ===================== -->
+  <section role="tabpanel" id="panel-sizes" aria-labelledby="tab-sizes" hidden>
+    <h1>Other sizes: the 2x2, 4x4, and 5x5</h1>
+    <p class="lede">Turn and scramble a 2x2, 4x4, or 5x5, and learn to solve it. Each cube runs on Cubeology's own sticker engine for any size, which its tests check against the 3x3's, and each algorithm in the guides is checked on it.</p>
+    <div class="subnav" role="group" aria-label="Cube size" id="size-sets"></div>
+    <div class="play">
+      <div class="stage">
+        <canvas id="big-canvas" tabindex="0" role="img" aria-label="A 2x2 cube. Drag it, or focus it and use the arrow keys, to look around it." aria-describedby="big-state"></canvas>
+        <p class="visually-hidden" id="big-state" aria-live="polite"></p>
+        <div class="readouts">
+          <p><span class="label">Turns</span> <span id="big-count" class="num">0</span></p>
+          <p id="big-solved" class="flag">Solved</p>
+        </div>
+        <div class="pad" id="big-pad" role="group" aria-label="Turn a face"></div>
+        <details class="more-turns">
+          <summary id="big-more-summary">Wide turns, inner slices, and rotations</summary>
+          <div class="pad pad-more" id="big-pad-more" role="group" aria-labelledby="big-more-summary"></div>
+        </details>
+        <form id="big-notation-form" class="notation" autocomplete="off">
+          <label for="big-notation">Type moves</label>
+          <div class="row">
+            <input id="big-notation" name="big-notation" spellcheck="false" placeholder="R U Rw' 2R2   or   (R U)6" aria-describedby="big-notation-help big-notation-error">
+            <button type="submit">Do these moves</button>
+          </div>
+          <p class="hint" id="big-notation-help">Rw or r turns the outer two layers, 3Rw the outer three, and 2R the second layer alone; M E S turn the middle layer of a 5x5. Keys: U R F D L B turn a face, with Shift the other way; X Y Z turn the whole cube; Backspace undoes.</p>
+          <p class="error" id="big-notation-error" role="alert"></p>
+        </form>
+      </div>
+      <div class="side">
+        <div class="actions">
+          <button id="big-scramble" class="primary" type="button">Scramble</button>
+          <button id="big-reset" type="button">Reset to solved</button>
+          <button id="big-undo" type="button">Undo</button>
+          <button id="big-view" type="button">Reset the view</button>
+        </div>
+        <div class="settings">
+          <label for="big-speed">Turn speed</label>
+          <select id="big-speed">
+            <option value="320">Slow</option>
+            <option value="180" selected>Medium</option>
+            <option value="90">Fast</option>
+            <option value="0">Instant</option>
+          </select>
+        </div>
+        <p id="big-status" class="status" role="status" aria-live="polite"></p>
+        <section id="big-player" class="solution" hidden aria-labelledby="big-player-title">
+          <h2 id="big-player-title">Algorithm</h2>
+          <div id="big-player-alg"></div>
+          <div class="player">
+            <button id="big-back" type="button" aria-label="Back one move">Back</button>
+            <button id="big-play" type="button" aria-label="Play the rest">Play</button>
+            <button id="big-next" type="button" aria-label="Forward one move">Next</button>
+            <button id="big-close" type="button">Close</button>
+          </div>
+          <p class="progress"><span id="big-progress">0 of 0</span></p>
+        </section>
+      </div>
+    </div>
+    <article id="size-guide" class="guide"></article>
+  </section>
+
+  <!-- ===================== permutations ===================== -->
+  <section role="tabpanel" id="panel-perm" aria-labelledby="tab-perm" hidden>
+    <h1>Permutations: the math inside every turn</h1>
+    <p class="lede">A turn picks up stickers and puts them down somewhere else. That rearrangement is a permutation, and once you can read one, you can see why algorithms work, why some cubes are impossible, and why repeating a move always brings the cube home. Every number on this page is computed by Cubeology's engine.</p>
+    <div id="lesson" class="lesson"></div>
+  </section>
+
+  <!-- ===================== cheat sheets ===================== -->
+  <section role="tabpanel" id="panel-sheets" aria-labelledby="tab-sheets" hidden>
+    <h1>Cheat sheets</h1>
+    <p class="lede">Printable pages made from the same checked algorithms the app uses.</p>
+    <div class="sheet-controls">
+      <label for="sheet-choice">Sheet</label>
+      <select id="sheet-choice">
+        <option value="beginner">Beginner, layer by layer</option>
+        <option value="twolook">Two-look last layer</option>
+        <option value="pll">PLL, all permutation cases</option>
+        <option value="oll">OLL, all 57 cases</option>
+        <option value="cube2">2x2: beginner and Ortega</option>
+        <option value="cube4">4x4: parity and edge pairing</option>
+        <option value="blind">Blindfolded: letters and setups</option>
+        <option value="notation">Notation</option>
+      </select>
+      <button id="btn-print" class="primary">Print this sheet</button>
+    </div>
+    <div id="sheet" class="sheet"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made by Aleksander Norman. Free and open source under the MIT License: <a href="https://github.com/Normansrule/cubeology">github.com/Normansrule/cubeology</a>.</p>
+  <p>Rubik's Cube is a registered trademark of its owner; Cubeology is an independent project.</p>
+</footer>
+
+<script src="cube.js"></script>
+<script src="stages.js"></script>
+<script src="view.js"></script>
+<script src="nxn.js"></script>
+<script src="bigview.js"></script>
+<script src="bld.js"></script>
+<script src="engine.js"></script>
+<script src="guides.js"></script>
+<script src="lesson.js"></script>
+<script src="app.js"></script>
+<script src="puzzles.js"></script>
+</body>
+</html>

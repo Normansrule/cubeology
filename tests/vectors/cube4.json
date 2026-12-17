@@ -1,0 +1,27 @@
+{
+ "about": "The 4x4 and 5x5 by reduction: the algorithms J Perm's 4x4 page gives, for web/nxn.js to check on its 4x4 (tests/js/cube4.test.js) against what the page says each one does.",
+ "source": "https://jperm.net/4x4",
+ "retrieved": "2026-12-14",
+ "note": "J Perm's 4x4 tutorial teaches the Yau method: centers, edge pairing, then the cube solved like a 3x3 with outer turns. Its notation: Rw turns the outer two layers, 2R the second layer alone. Each entry's claim is the page's own words; tests/js/cube4.test.js checks the claim and also pins everything else the algorithm moves, which the app states next to it.",
+ "algs": [
+  {
+   "id": "oll-parity",
+   "name": "OLL parity",
+   "alg": "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+   "claim": "OLL parity is when you have a flipped edge that is impossible on a 3x3. You can flip the front/top edge to fix this."
+  },
+  {
+   "id": "pll-parity",
+   "name": "PLL parity",
+   "alg": "2R2 U2 2R2 Uw2 2R2 Uw2",
+   "claim": "PLL parity is when you have 2 pieces swapped in a way that is impossible on a 3x3. Doing the algorithm once makes the cube solvable like a 3x3."
+  },
+  {
+   "id": "edge-flip",
+   "name": "Flipping an edge pair",
+   "alg": "R U R' F R' F' R",
+   "claim": "Flip piece 1 with the flipping algorithm. Hold the piece you want to flip at the front/right."
+  }
+ ],
+ "planned": "The 5x5's last two edges can need a parity fix of their own; no algorithm for it has been taken from an opened source and checked yet."
+}
