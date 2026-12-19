@@ -53,8 +53,8 @@ pub fn flip(c: &CubieCube) -> usize {
 pub fn slice(c: &CubieCube) -> usize {
     let mut k = 0;
     let mut r = 0;
-    for i in 0..12 {
-        if c.ep[i] >= 8 {
+    for (i, &e) in c.ep.iter().enumerate() {
+        if e >= 8 {
             k += 1;
             r += binom(i, k);
         }
@@ -124,12 +124,12 @@ pub fn with_slice(mut r: usize) -> CubieCube {
     }
     let mut c = CubieCube::SOLVED;
     let (mut next_slice, mut next_other) = (8u8, 0u8);
-    for i in 0..12 {
+    for (i, e) in c.ep.iter_mut().enumerate() {
         if pos.contains(&i) {
-            c.ep[i] = next_slice;
+            *e = next_slice;
             next_slice += 1;
         } else {
-            c.ep[i] = next_other;
+            *e = next_other;
             next_other += 1;
         }
     }
