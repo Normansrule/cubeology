@@ -246,6 +246,24 @@ test("the staged solver's last-layer algorithms are the trainer's, or their inve
   assert.ok(trainer.includes("U R U' R' U' F' U F") && trainer.includes("U' L' U L U F U' F'"), 'the second-layer inserts');
 });
 
+test('only pieces that cannot exist are called impossible', () => {
+  const rnd = lcg(11);
+  for (let i = 0; i < 40; i++) {
+    const alg = randomScramble(rnd, 25);
+    assert.deepEqual(C.impossibleStickers(C.after(C.parse(alg))), [], alg);
+  }
+  const at = (piece) => piece.slice().sort((a, b) => a - b);
+  const [c, d] = C.CORNER_FACELETS, [e] = C.EDGE_FACELETS;
+  const twisted = C.solved(); [twisted[c[0]], twisted[c[1]], twisted[c[2]]] = [twisted[c[1]], twisted[c[2]], twisted[c[0]]];
+  assert.deepEqual(C.impossibleStickers(twisted), [], 'a twisted corner is a real piece');
+  const mirrored = C.solved(); [mirrored[c[0]], mirrored[c[1]]] = [mirrored[c[1]], mirrored[c[0]]];
+  assert.deepEqual(at(C.impossibleStickers(mirrored)), at(c), 'a mirrored corner is not');
+  const same = C.solved(); same[e[1]] = same[e[0]];
+  assert.deepEqual(at(C.impossibleStickers(same)), at(e), 'an edge with one color twice is not');
+  const copied = C.solved(); d.forEach((x, k) => { copied[x] = copied[c[k]]; });
+  assert.deepEqual(at(C.impossibleStickers(copied)), at(c.concat(d)), 'neither of two copies can be trusted');
+});
+
 test('every algorithm a method guide shows resolves to a checked entry in the vectors', () => {
   const vectors = { pll: vec('pll.json'), oll: vec('oll.json'), trainer: vec('trainer-algs.json'), blind: vec('blind.json') };
   let n = 0;
@@ -263,8 +281,10 @@ test('every algorithm a method guide shows resolves to a checked entry in the ve
 
 test('the server compiles in every web file, and the page and the server send the same policy', () => {
   const serve = fs.readFileSync(path.join(root, 'crates', 'cube-cli', 'src', 'serve.rs'), 'utf8');
-  const embedded = [...serve.matchAll(/include_str!\("\.\.\/\.\.\/\.\.\/web\/([^"]+)"\)/g)].map((m) => m[1]);
-  const files = fs.readdirSync(path.join(root, 'web')).filter((f) => !f.startsWith('.') && !f.endsWith('.wasm'));
+  const embedded = [...serve.matchAll(/^    web!\("([^"]+)", [^)]+\),$/gm)].map((m) => m[1]);
+  const files = fs.readdirSync(path.join(root, 'web'), { withFileTypes: true, recursive: true }).filter((e) => e.isFile())
+    .map((e) => path.relative(path.join(root, 'web'), path.join(e.parentPath || e.path, e.name)).split(path.sep).join('/'))
+    .filter((f) => !f.startsWith('.') && !f.endsWith('.wasm'));
   for (const f of files) assert.ok(embedded.includes(f), f + ' is in web/ but not compiled into cubeology serve');
   const html = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
   const meta = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
@@ -274,7 +294,7 @@ test('the server compiles in every web file, and the page and the server send th
   // every vector file the page fetches is compiled into the server and copied onto the website
   const app = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
   const fetched = JSON.parse(app.match(/var VECTOR_FILES = (\[[^\]]+\]);/)[1].replace(/'/g, '"'));
-  const servedVectors = [...serve.matchAll(/include_str!\("\.\.\/\.\.\/\.\.\/tests\/vectors\/([^"]+)"\)/g)].map((m) => m[1]);
+  const servedVectors = [...serve.matchAll(/^    vector!\("([^"]+)"\),$/gm)].map((m) => m[1]);
   const pages = fs.readFileSync(path.join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
   const serveTest = fs.readFileSync(path.join(root, 'crates', 'cube-cli', 'tests', 'serve.rs'), 'utf8');
   for (const n of fetched) {

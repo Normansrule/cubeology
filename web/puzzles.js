@@ -1,4 +1,4 @@
-/* The Other sizes tab: a 2x2, 4x4, or 5x5 to turn and scramble, and the guides for them (the 2x2's beginner method
+/* The Other sizes screen: a 2x2, 4x4, or 5x5 to turn and scramble, and the guides for them (the 2x2's beginner method
    and Ortega; reduction and parity for the 4x4 and 5x5). Every algorithm comes from tests/vectors/cube2.json,
    cube4.json, or trainer-algs.json, by reference, and tests/js/cube2.test.js and cube4.test.js check each one on
    nxn.js against what its card says. */
@@ -21,32 +21,23 @@
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var M = window.Motion;
   var size = 2, undoList = [], turns = 0, player = null, playing = false;
   var view = new BV.NView($('big-canvas'), size, { onMoveDone: moveDone, onIdle: idle });
-  view.reduced = reduced;
-  function bodyColor() {
-    var v = getComputedStyle(document.documentElement).getPropertyValue('--cube-body').trim();
-    view.body = v || '#1d2127';
-  }
-  bodyColor();
-  if (window.matchMedia) {
-    var dark = window.matchMedia('(prefers-color-scheme: dark)');
-    if (dark.addEventListener) dark.addEventListener('change', function () { bodyColor(); view.draw(); });
-  }
-  /* turn speed: Instant when the system asks for reduced motion, as on the 3x3 */
-  if (reduced) $('big-speed').value = '0';
-  function syncSpeed() { var v = Number($('big-speed').value); view.speed = v; view.reduced = v === 0; }
+  function syncSpeed() { view.speed = Number($('big-speed').value); }
   $('big-speed').addEventListener('change', syncSpeed);
   syncSpeed();
 
+  document.addEventListener('cubeology:shapes', function (e) { view.setMarks(e.detail); });
   function setStatus(t) { $('big-status').textContent = t || ''; }
+  function showSolved(solved) { $('big-solved').classList.toggle('on', solved); }
   function moveDone(m, tag) {
+    showSolved(view.cube.isSolved(view.state));
     if (tag && tag.source === 'user') { turns++; $('big-count').textContent = String(turns); }
   }
   function idle() {
     var solved = view.cube.isSolved(view.state);
-    $('big-solved').classList.toggle('on', solved);
+    showSolved(solved);
     $('big-state').textContent = 'The ' + size + 'x' + size + ' is ' + (solved ? 'solved.' : 'not solved.');
     if (playing) { if (player && player.pos < player.moves.length) stepForward(); else stopPlaying(); }
   }
@@ -64,7 +55,7 @@
     else what = 'the ' + names[base] + ' face';
     var how = suffix === "'" ? 'counterclockwise' : (suffix === '2' ? 'twice' : 'clockwise');
     var face = 'URFDLB'.indexOf(base) >= 0 ? base : 'other';
-    var btn = h('button', { 'class': 'chip pad-btn f-' + face + (wide ? ' wide' : ''), type: 'button', 'aria-label': 'Turn ' + what + ' ' + how + ' (' + move + ')', text: move });
+    var btn = h('button', { 'class': 'chip pad-btn f-' + face + (wide ? ' wide' : ''), type: 'button', 'aria-label': move + ', turn ' + what + ' ' + how, text: move });
     btn.addEventListener('click', function () { userMoves(view.cube.parse(move)); });
     container.appendChild(btn);
   }
@@ -158,9 +149,8 @@
     userMoves(r.moves);
     setStatus('Doing ' + plural(r.moves.length, 'turn', 'turns') + ': ' + X.format(r.moves) + '.');
   });
-  function currentTab() { var t = document.querySelector('[role="tab"][aria-selected="true"]'); return t ? t.id.replace('tab-', '') : ''; }
   document.addEventListener('keydown', function (e) {
-    if (currentTab() !== 'sizes' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (APP.current() !== 'sizes' || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var letters = { u: 'U', r: 'R', f: 'F', d: 'D', l: 'L', b: 'B', x: 'x', y: 'y', z: 'z' };
@@ -178,7 +168,7 @@
   function showCase(alg, label) {
     var r = view.cube.tryParse(alg);
     if (r.error) return;
-    view.flush(); view.queue.length = 0;
+    view.flush();
     view.setState(view.cube.after(X.inverse(r.moves)));
     undoList = []; turns = 0; $('big-count').textContent = '0';
     player = { moves: r.moves, pos: 0, label: label, alg: alg };
@@ -191,7 +181,7 @@
     setStatus('Set up: ' + label + '. Press Play or Next.');
     idle();
     $('big-canvas').focus();
-    if ($('big-canvas').scrollIntoView && !reduced) $('big-canvas').scrollIntoView({ block: 'nearest' });
+    if ($('big-canvas').scrollIntoView && !M.reduced()) $('big-canvas').scrollIntoView({ block: 'nearest' });
   }
   function paintPlayer() {
     if (!player) return;
@@ -272,7 +262,7 @@
     head.appendChild(t);
     c.appendChild(head);
     c.appendChild(APP.chips(r.alg));
-    var b = h('button', { 'class': 'show', type: 'button', text: 'Show on the ' + size + 'x' + size, 'aria-label': 'Show ' + r.label + ' on the ' + size + 'x' + size });
+    var b = h('button', { 'class': 'show', type: 'button', text: 'Show on the ' + size + 'x' + size, 'aria-label': 'Show on the ' + size + 'x' + size + ': ' + r.label });
     b.addEventListener('click', function () { showCase(r.alg, r.label); });
     c.appendChild(b);
     return c;

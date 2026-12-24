@@ -2,6 +2,35 @@
 
 All notable changes to Cubeology are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Watch**, the new home screen: one press scrambles the cube and solves it, with a caption for every step, the piece it
+  is about lit up, and every move on a strip that plays, pauses, steps, and scrubs. Three ways to solve; three speeds.
+  Works without the solving engine, from the keyboard, and on a phone.
+- **Train**: the trainer's algorithms on a screen of their own.
+- **Watch it on the big cube**, for the cube you are turning, and **Try it yourself**, for the scramble you watched.
+- A light and dark switch, and shapes on the colors.
+- The check under **Enter your cube** rings the stickers of a piece that cannot exist, and says so when the rule is about
+  the whole cube and no one sticker is wrong.
+- Browser tests, accessibility checks, and picture comparisons, with their own job in continuous integration.
+
+### Changed
+
+- The seven tabs are now five sections (Watch, Train, Learn, Library, Your cube). Every screen is still there, and old
+  links such as `#algs` still open the same screen. The browser's Back button now goes back a screen.
+- Every cube, whatever its size, is drawn by one renderer: rounded, lit, and shadowed on the graphics chip, with a plain
+  drawing when there is none. Turns are springs.
+- The colors, type, and spaces are set in one file and checked for contrast. The typeface is Atkinson Hyperlegible Next,
+  served with the page.
+- Cycle arrows are drawn white on dark, so they read on every sticker, and corners and edges differ by line and head.
+
+### Fixed
+
+- The **Solved** label stayed on while a scramble was turning.
+- Buttons whose spoken name left out the words shown on them.
+
 ## [0.1.0] - 2026-12-14
 
 The first release: the website, the downloadable app for macOS, Windows, and Linux, and the terminal commands.

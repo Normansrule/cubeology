@@ -158,6 +158,7 @@
   var MIDSLOT = [{ pos: [1, 0, 1], f: 4 }, { pos: [-1, 0, 1], f: 1 }, { pos: [-1, 0, -1], f: 5 }, { pos: [1, 0, -1], f: 0 }];
   var UEDGE = [[0, 1, 1], [1, 1, 0], [0, 1, -1], [-1, 1, 0]];
   var UCORNER = [[1, 1, 1], [-1, 1, 1], [-1, 1, -1], [1, 1, -1]];
+  var TOP = UEDGE.concat(UCORNER);   /* the eight pieces every last-layer step is about */
   /* the second-layer inserts, from trainer-algs.json ("U R U' R' U' F' U F" and its mirror), aimed at face f */
   function rightInsert(f) { var R = FACE[ROF[f]], F = FACE[f]; return ['U', R, "U'", R + "'", "U'", F + "'", 'U', F]; }
   function leftInsert(f) { var L = FACE[LOF[f]], F = FACE[f]; return ["U'", L + "'", 'U', L, 'U', F, "U'", F + "'"]; }
@@ -210,6 +211,8 @@
     for (var dd = 0; dd < 6; dd++) if (dot(p, DIRS[dd]) === 1) ns.push(COLNAME[dd]);
     return ns.join(', ');
   }
+  /* "red, white and blue", for a sentence */
+  function spoken(p) { return cornerName(p).replace(/, ([^,]*)$/, ' and $1'); }
   function countOrientedEdges(c) { var n = 0; for (var i = 0; i < 4; i++) if (c.sticker(UEDGE[i], 2) === 2) n++; return n; }
   function countOrientedCorners(c) { var n = 0; for (var i = 0; i < 4; i++) if (c.sticker(UCORNER[i], 2) === 2) n++; return n; }
   function isLine(c) {
@@ -242,7 +245,10 @@
         'The white cross goes on the bottom. This edge belongs under the white center with its other color touching ' +
         'the matching side center. These are the fewest moves that place it' +
         (k > 1 ? ' while the ' + (k === 2 ? 'edge' : (k - 1) + ' edges') + ' already placed end up back where they belong.' : '.') +
-        ' They come from a table of every position the cross edges can be in, built when you first ask for this solve.');
+        ' They come from a table of every position the cross edges can be in, built when you first ask for this solve.', [CROSS_HOMES[k - 1]],
+        'Place the ' + CROSS_NAMES[k - 1] + ' edge',
+        'It belongs under the white center, with its other color touching the matching side. These are the fewest moves ' +
+        'that place it' + (k > 1 ? ' and leave the finished cross edges home.' : '.'));
     }
     return null;
   }
@@ -282,7 +288,9 @@
       flush('First layer', 'Corner ' + (s + 1) + ' of 4: ' + cornerName(D.slot),
         note + 'Turn the top until the corner sits right above the gap it belongs in, then look at where its white ' +
         'sticker points. Here ' + which + '. Each of these inserts borrows the top layer and gives it back, so the ' +
-        'cross stays where it is.');
+        'cross stays where it is.', [D.slot],
+        'Drop in the ' + spoken(D.slot) + ' corner',
+        which.charAt(0).toUpperCase() + which.slice(1) + '. It borrows the top layer and gives it back, so the cross survives.');
     }
     return null;
   }
@@ -311,18 +319,26 @@
           'side color matches its center (' + COLNAME[f] + '), then send it ' + (goRight ? 'right' : 'left') + ' with ' +
           ins.join(' ') + '. The algorithm opens the slot, parks the edge in it, and closes the slot again, so the ' +
           'first layer ends up exactly as it was. The turn that lines the edge up is merged into the moves, so the ' +
-          'first move shown may differ from the algorithm by a top turn.');
+          'first move shown may differ from the algorithm by a top turn.', [vadd(DIRS[f], DIRS[top])],
+          'Slide in the ' + COLNAME[f] + ' and ' + COLNAME[top] + ' edge',
+          'First its ' + COLNAME[f] + ' side meets the ' + COLNAME[f] + ' center. Then the slot on the ' + (goRight ? 'right' : 'left') +
+          ' opens, the edge goes in, and the slot closes, so the first layer survives.');
         acted = true;
       }
       if (!acted) {
         for (var t2 = 0; t2 < 4; t2++) {
           if (cube.pieceSolved(MIDSLOT[t2].pos)) continue;
           var ff = MIDSLOT[t2].f;
+          /* the piece sitting in that slot now, named by where it belongs */
+          var spot = MIDSLOT[t2].pos, sides = CUBIE_AT[pkey(spot)].dirs;
+          var stuck = vadd(DIRS[cube.sticker(spot, sides[0])], DIRS[cube.sticker(spot, sides[1])]);
           DO(rightInsert(ff));
           flush('Second layer', 'Take out a wrong middle edge',
             'The slot between ' + COLNAME[ff] + ' and ' + COLNAME[ROF[ff]] + ' holds the wrong edge, or the right one ' +
             'flipped. Running the insert ' + rightInsert(ff).join(' ') + ' pushes a top edge in and lifts the bad one ' +
-            'to the top, where the next pass can aim it properly.');
+            'to the top, where the next pass can aim it properly.', [stuck],
+            'Free a stuck middle edge',
+            'No edge on top belongs in the middle layer, so this one has to come out first. A later step sends it to the right slot.');
           acted = true;
           break;
         }
@@ -387,7 +403,10 @@
         'finishing every corner and then every edge. The corner and edge are brought up to the top layer, lined up, ' +
         'and inserted using only ' + slot.faces.join(', ') + ' turns, so the cross' +
         (si > 0 ? ' and the pairs already placed stay' : ' stays') + ' untouched. These are the shortest such moves a ' +
-        'search over short R U R′-style triggers finds.');
+        'search over short R U R′-style triggers finds.', [slot.corner, slot.edge],
+        'Pair the ' + spoken(slot.corner) + ' corner with its edge',
+        'The corner and its edge meet in the top layer, then drop into their slot together. The cross' +
+        (si > 0 ? ' and the finished pairs stay' : ' stays') + ' home.');
       prev.push(slot);
     }
     return null;
@@ -403,7 +422,10 @@
     flush('Yellow cross', 'Face the top edges up',
       'Only which way the four top edges face matters here, not where they sit. You start from ' + caseName + '. ' +
       ALG.edgeOrient + ' flips the edges it touches: a dot becomes an L, an L held at the back left becomes a ' +
-      'line, and a line held left to right becomes the yellow cross. The top turns before it only aim it.');
+      'line, and a line held left to right becomes the yellow cross. The top turns before it only aim it.', TOP,
+      'Make the yellow cross',
+      'The top edges start as ' + caseName + '. ' + ALG.edgeOrient + ' flips the edges it touches until all four face up. The top turns ' +
+      'before it only aim it.');
 
     var r2 = searchAlg(cube, [ALG_SUNE, ALG_ANTISUNE], function (c) { return countOrientedCorners(c) === 4; }, 5);
     if (r2 === null) return 'oll-corners';
@@ -412,7 +434,9 @@
       'Sune, ' + ALG.sune + ', twists three of the four top corners and leaves the layers below as they were. Its ' +
       'mirror, Anti-Sune, ' + ALG.antisune + ', twists the same three the other way. The top turn before each one ' +
       'decides which three move. The yellow face is solid now, even though the top pieces may still be in the wrong ' +
-      'places.');
+      'places.', TOP,
+      'Turn the whole top yellow',
+      'Sune and its mirror each twist three top corners and leave the fourth alone. Everything below comes back as it was.');
 
     var r3 = searchAlg(cube, [ALG_CPERM_A, ALG_CPERM_B], function (c) {
       for (var i = 0; i < 4; i++) if (!c.pieceSolved(UCORNER[i])) return false;
@@ -423,7 +447,10 @@
     flush('Top corners', 'Put the top corners in their places',
       'The A-perm, ' + ALG.aperm + ', moves three top corners around and leaves the fourth where it is, without ' +
       'disturbing the layers underneath. Its inverse, ' + ALG_CPERM_B.join(' ') + ', moves them the other way. Two ' +
-      'corners swapped across a diagonal need it twice.');
+      'corners swapped across a diagonal need it twice.', TOP,
+      r3.length > 1 ? 'Send the top corners home' : 'Turn the top corners home',
+      r3.length > 1 ? 'The A-perm carries three top corners around a circle and leaves the fourth where it is. Everything below comes back as it was.' :
+        'The corners are already in the right order, so one turn of the top lines them up.');
 
     var r4 = searchAlg(cube, [ALG_UPERM_A, ALG_UPERM_B], function (c) { return c.isSolved(); }, 4);
     if (r4 === null) return 'pll-edges';
@@ -431,7 +458,9 @@
     flush('Top edges', 'Cycle the last edges',
       'Everything faces the right way and the corners are home, so only the top edges are left: three in a cycle, ' +
       'or two pairs swapped. The U-perm, ' + ALG.uperm + ', moves three of them around, and its inverse, ' +
-      ALG.upermB + ', moves them the other way. Two pairs swapped take two U-perms. That is the cube.');
+      ALG.upermB + ', moves them the other way. Two pairs swapped take two U-perms. That is the cube.', TOP,
+      'Cycle the last edges',
+      'Everything faces the right way and the corners are home. The U-perm carries three top edges around a circle, and that is the cube.');
     return null;
   }
 
@@ -441,11 +470,14 @@
     var cube = fromState(state);
     if (!cube) return { ok: false, failedAt: 'centers', steps: [], moves: [], method: method };
     var steps = [], acc = [], failed = null;
+    var centers = [state[13], state[40], state[4], state[31], state[22], state[49]];   /* R L U D F B, as DIRS */
+    /* a piece, named by its colors in alphabetical order: "DFR" is the white, blue, and red corner */
+    function pieceName(home) { return CUBIE_AT[pkey(home)].dirs.map(function (d) { return centers[d]; }).sort().join(''); }
     function DO(ms) { for (var i = 0; i < ms.length; i++) { cube.move(ms[i]); acc.push(ms[i]); } }
-    function flush(stage, title, why) {
+    function flush(stage, title, why, homes, head, say) {
       var s = C.simplify(C.parse(acc.join(' ')));
       acc = [];
-      if (s.length) steps.push({ stage: stage, title: title, why: why, moves: s.map(String) });
+      if (s.length) steps.push({ stage: stage, title: title, why: why, moves: s.map(String), pieces: homes.map(pieceName), head: head, say: say });
     }
     var stages = method === 'cfop'
       ? [stageCross, stageF2L, stageLastLayer]

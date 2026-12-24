@@ -3,7 +3,7 @@
    WebAssembly. */
 (function (root) {
   'use strict';
-  var C = root.CubeEngine;
+  var C = root.CubeEngine, M = root.Motion;
   var SVG = 'http://www.w3.org/2000/svg';
 
   /* The color scheme: yellow on top, white below, blue in front, green behind, red right, orange left. */
@@ -14,11 +14,6 @@
   var FACE_NAMES = { U: 'Up', R: 'Right', F: 'Front', D: 'Down', L: 'Left', B: 'Back' };
   function colorOf(letter) { return SCHEME[letter] ? SCHEME[letter].hex : '#8a8f98'; }
 
-  function rgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
-  function shade(hex, k) {
-    var c = rgb(hex);
-    return 'rgb(' + Math.round(c[0] * k) + ',' + Math.round(c[1] * k) + ',' + Math.round(c[2] * k) + ')';
-  }
   function el(name, attrs, parent) {
     var e = document.createElementNS(SVG, name);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -27,185 +22,191 @@
   }
 
   /* ---------- 3D ---------- */
-  var CUBIES = [];
-  for (var x = -1; x <= 1; x++) for (var y = -1; y <= 1; y++) for (var z = -1; z <= 1; z++) {
-    if (x || y || z) CUBIES.push([x, y, z]);
-  }
-  var DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  var HOME = { yaw: -0.62, pitch: 0.5 }, TILT = 1.3;
+  var FAST = 60;                 /* a scramble's quarter turn takes this many milliseconds at most */
+  var LIT = 220, FADE = 160;     /* milliseconds to light a piece, and to fade one picture into the next */
 
-  /* v turned by angle a (radians, right-handed) about the unit axis k */
-  function turn(k, v, a) {
-    var c = Math.cos(a), s = Math.sin(a), d = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
-    var cr = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
-    return [v[0] * c + cr[0] * s + k[0] * d * (1 - c), v[1] * c + cr[1] * s + k[1] * d * (1 - c), v[2] * c + cr[2] * s + k[2] * d * (1 - c)];
-  }
-
-  function CubeView(canvas, opts) {
+  /* A turning cube on a canvas, whatever its size. game: {n, solved(), applyMove(state, move), turning(move)}.
+     opts: onMoveDone(move, tag), onIdle(), zoom. bigview.js uses it for the other sizes. */
+  function TurnView(canvas, game, opts) {
+    opts = opts || {};
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
-    this.state = C.solved();
-    this.yaw = -0.62; this.pitch = 0.5;
-    this.queue = [];
-    this.anim = null;
-    this.speed = 180;          /* milliseconds for a quarter turn */
-    this.reduced = false;
-    this.onMoveDone = (opts && opts.onMoveDone) || function () {};
-    this.onIdle = (opts && opts.onIdle) || function () {};
-    this.body = '#1d2127';
+    this.home = { yaw: HOME.yaw, pitch: HOME.pitch };      /* the view the person chose; a lean comes back to it */
+    this.yaw = HOME.yaw; this.pitch = HOME.pitch;
+    this.zoom = opts.zoom || 1.2;
+    this.queue = []; this.anim = null; this.held = null; this.camera = null; this.fading = null;
+    this.lit = null; this.dim = 0; this.lighting = null; this.marks = false;
+    this.speed = 180;            /* milliseconds for a quarter turn; 0 is instant */
+    this.onMoveDone = opts.onMoveDone || function () {};
+    this.onIdle = opts.onIdle || function () {};
     this.frame = null;
-    var self = this;
-    var drag = null;
+    this.setGame(game);
+    this.readTheme();
+    var self = this, drag = null;
+    this.tick = function (now) { self.frame = null; self.advance(now); };
     canvas.addEventListener('pointerdown', function (e) {
       drag = { x: e.clientX, y: e.clientY, yaw: self.yaw, pitch: self.pitch };
+      self.camera = null;
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      self.yaw = drag.yaw + (e.clientX - drag.x) * 0.01;
-      self.pitch = Math.max(-1.3, Math.min(1.3, drag.pitch + (e.clientY - drag.y) * 0.01));
-      self.draw();
+      if (drag) self.look(drag.yaw + (e.clientX - drag.x) * 0.01, drag.pitch + (e.clientY - drag.y) * 0.01);
     });
     function end() { drag = null; }
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
+    root.document.addEventListener('cubeology:theme', function () { self.readTheme(); self.draw(); });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { self.draw(); }).observe(canvas);
   }
+  TurnView.prototype.setGame = function (game) {
+    if (this.renderer) this.renderer.dispose();
+    this.game = game;
+    this.renderer = root.Render.create(this.canvas, { n: game.n });
+    this.state = game.solved();
+    this.queue = []; this.anim = null; this.held = null; this.fading = null;
+  };
+  TurnView.prototype.readTheme = function () {
+    var stickers = {};
+    Object.keys(SCHEME).forEach(function (k) { stickers[k] = SCHEME[k].hex; });
+    this.theme = { body: root.Theme.color('--cube-body'), stage: root.Theme.color('--stage'), stickers: stickers };
+  };
 
-  CubeView.prototype.setState = function (s) { this.state = s.slice(); this.draw(); };
-  CubeView.prototype.resetView = function () { this.yaw = -0.62; this.pitch = 0.5; this.draw(); };
-  CubeView.prototype.spin = function (dyaw, dpitch) {
-    this.yaw += dyaw;
-    this.pitch = Math.max(-1.3, Math.min(1.3, this.pitch + dpitch));
+  /* ---------- where the cube is looked at from ---------- */
+  TurnView.prototype.look = function (yaw, pitch) {
+    this.yaw = yaw;
+    this.pitch = Math.max(-TILT, Math.min(TILT, pitch));
+    this.home = { yaw: this.yaw, pitch: this.pitch };
     this.draw();
   };
-  CubeView.prototype.busy = function () { return !!this.anim || this.queue.length > 0; };
-  CubeView.prototype.clearQueue = function () { this.queue.length = 0; };
-  /* Queue moves (cube.js Move objects); each is drawn turning, then applied. */
-  CubeView.prototype.play = function (moves, tag) {
+  TurnView.prototype.spin = function (dyaw, dpitch) { this.camera = null; this.look(this.yaw + dyaw, this.pitch + dpitch); };
+  TurnView.prototype.resetView = function () { this.home = { yaw: HOME.yaw, pitch: HOME.pitch }; this.moveCamera(this.home); };
+  /* lean until every named piece can be seen (cube.js states only); null goes back to the person's own view */
+  TurnView.prototype.lookAt = function (pieces) { this.moveCamera(root.Scene.leanFor(this.state, pieces, this.home)); };
+  TurnView.prototype.moveCamera = function (to) {
+    var now = performance.now(), at = this.camera ? this.cameraAt(now) : null, P = M.PRESETS.camera;
+    if (Math.abs(to.yaw - this.yaw) < 1e-4 && Math.abs(to.pitch - this.pitch) < 1e-4 && !this.camera) return;
+    if (M.reduced()) {
+      this.crossfade();
+      this.camera = null; this.yaw = to.yaw; this.pitch = to.pitch;
+      this.draw();
+      return;
+    }
+    this.camera = {
+      t0: now,
+      yaw: M.spring({ from: this.yaw, to: to.yaw, velocity: at ? at.yaw.v : 0, response: P.response, damping: P.damping }),
+      pitch: M.spring({ from: this.pitch, to: to.pitch, velocity: at ? at.pitch.v : 0, response: P.response, damping: P.damping })
+    };
+    this.wake();
+  };
+  TurnView.prototype.cameraAt = function (now) {
+    var t = now - this.camera.t0;
+    return { yaw: this.camera.yaw.at(t), pitch: this.camera.pitch.at(t), home: t >= Math.max(this.camera.yaw.settled, this.camera.pitch.settled) };
+  };
+
+  /* ---------- light and marks ---------- */
+  /* keep the named pieces and the six centers bright and let the rest fade back; null lights everything */
+  TurnView.prototype.setLit = function (pieces) {
+    this.lighting = { from: this.dim, to: pieces ? 1 : 0, t0: performance.now(), dur: M.reduced() ? 0 : LIT };
+    if (pieces) this.lit = pieces.slice();
+    this.wake();
+  };
+  TurnView.prototype.setMarks = function (on) { this.marks = !!on; this.draw(); };
+
+  /* ---------- states and turns ---------- */
+  TurnView.prototype.setState = function (s) { this.state = s.slice(); this.held = null; this.draw(); };
+  /* a state with one layer part of the way round: fraction 0 is before the move, 1 after it (used for scrubbing) */
+  TurnView.prototype.hold = function (state, move, fraction) {
+    this.state = state;
+    this.held = move && fraction ? { move: move, p: fraction } : null;
+    this.draw();
+  };
+  /* let the picture on screen now fade into whatever is drawn next (reduced motion) */
+  TurnView.prototype.crossfade = function () {
+    this.fading = { copy: this.renderer.snapshot(), t0: performance.now(), dur: FADE };
+    this.wake();
+  };
+  TurnView.prototype.busy = function () { return !!this.anim || this.queue.length > 0; };
+  TurnView.prototype.clearQueue = function () { this.queue.length = 0; };
+  /* Queue moves; each is drawn turning, then applied. */
+  TurnView.prototype.play = function (moves, tag) {
     var self = this;
     moves.forEach(function (m) { self.queue.push({ move: m, tag: tag }); });
     if (!this.anim) this.next();
   };
-  CubeView.prototype.next = function () {
-    var self = this;
-    var item = this.queue.shift();
-    if (!item) { this.anim = null; this.onIdle(); return; }
-    var m = item.move;
-    var base = item.tag && item.tag.fast ? Math.min(this.speed, 60) : this.speed;
-    var dur = this.reduced ? 0 : base * (m.turns === 2 ? 1.45 : 1);
-    if (dur === 0) {
-      this.state = C.applyMove(this.state, m);
-      this.anim = null;
+  TurnView.prototype.next = function () {
+    for (;;) {
+      var item = this.queue.shift();
+      if (!item) { this.anim = null; this.onIdle(); return; }
+      var m = item.move, fast = item.tag && item.tag.fast, base = fast ? Math.min(this.speed, FAST) : this.speed;
+      /* with less motion, a turn fades from before to after instead of sweeping round; a fast scramble just happens */
+      var calm = M.reduced(), dur = calm && fast ? 0 : base * (m.turns === 2 ? 1.45 : 1);
+      if (dur > 0) {
+        this.anim = { move: m, tag: item.tag, t0: performance.now(), dur: dur, p: 0, calm: calm };
+        this.wake();
+        return;
+      }
+      this.state = this.game.applyMove(this.state, m);
       this.draw();
       this.onMoveDone(m, item.tag);
-      this.next();
-      return;
     }
-    this.anim = { move: m, t0: performance.now(), dur: dur, tag: item.tag, p: 0 };
-    var step = function (now) {
-      var a = self.anim;
-      if (!a) return;
-      a.p = Math.min(1, (now - a.t0) / a.dur);
-      self.draw();
-      if (a.p < 1) { self.frame = requestAnimationFrame(step); return; }
-      self.state = C.applyMove(self.state, a.move);
-      self.anim = null;
-      self.draw();
-      self.onMoveDone(a.move, a.tag);
-      self.next();
-    };
-    this.frame = requestAnimationFrame(step);
   };
   /* Finish at once: apply the turning move and everything queued. */
-  CubeView.prototype.flush = function () {
-    if (this.frame) cancelAnimationFrame(this.frame);
-    var pendingMoves = [];
-    if (this.anim) pendingMoves.push({ move: this.anim.move, tag: this.anim.tag });
-    pendingMoves = pendingMoves.concat(this.queue);
-    this.anim = null;
-    this.queue = [];
-    var self = this;
-    pendingMoves.forEach(function (it) {
-      self.state = C.applyMove(self.state, it.move);
+  TurnView.prototype.flush = function () {
+    var self = this, pending = (this.anim ? [this.anim] : []).concat(this.queue);
+    this.anim = null; this.queue = [];
+    pending.forEach(function (it) {
+      self.state = self.game.applyMove(self.state, it.move);
       self.onMoveDone(it.move, it.tag);
     });
     this.draw();
   };
 
-  CubeView.prototype.draw = function () {
-    var cv = this.canvas, ctx = this.ctx;
-    var dpr = Math.min(2, root.devicePixelRatio || 1);
-    var w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    function cam(v) {
-      var x1 = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy;
-      return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp];
-    }
-    var D = 10, scale = Math.min(w, h) * 0.3 * D / 2.2;
-    function proj(v) { var k = scale / (D - v[2]); return [w / 2 + v[0] * k, h / 2 - v[1] * k]; }
-    var a = this.anim, axis = null, layers = null, k = 0, angle = 0;
+  /* one screen refresh: move whatever is moving, draw, and ask for another if anything still is */
+  TurnView.prototype.wake = function () { if (!this.frame) this.frame = requestAnimationFrame(this.tick); };
+  TurnView.prototype.advance = function (now) {
+    var a = this.anim, done = null;
     if (a) {
-      axis = C.AXIS[a.move.base][0]; layers = C.AXIS[a.move.base][1]; k = C.axisIndex(axis);
-      var eased = a.p < 0.5 ? 2 * a.p * a.p : 1 - Math.pow(-2 * a.p + 2, 2) / 2;
-      var quarter = a.move.turns === 3 ? 1 : -a.move.turns;   /* clockwise seen from the axis is a negative angle */
-      angle = quarter * eased * Math.PI / 2;
+      a.p = Math.max(0, Math.min(1, (now - a.t0) / a.dur));
+      if (a.p >= 1) { done = a; this.state = this.game.applyMove(this.state, a.move); this.anim = null; }
     }
-    var light = [-0.35, 0.62, 0.7], ln = Math.hypot(light[0], light[1], light[2]);
-    light = [light[0] / ln, light[1] / ln, light[2] / ln];
-    var state = this.state, body = this.body;
-    var items = CUBIES.map(function (g) {
-      var moving = a && layers.indexOf(g[k]) >= 0;
-      function T(v) { return cam(moving ? turn(axis, v, angle) : v); }
-      return { g: g, T: T, depth: T(g)[2] };
-    });
-    items.sort(function (p, q) { return p.depth - q.depth; });
-    var hs = 0.485, inset = 0.4;
-    items.forEach(function (it) {
-      var g = it.g;
-      DIRS.forEach(function (n) {
-        /* two directions along the face */
-        var u = n[0] ? [0, 1, 0] : [1, 0, 0];
-        var vv = n[2] ? [0, 1, 0] : [0, 0, 1];
-        var c = [g[0] + n[0] * hs, g[1] + n[1] * hs, g[2] + n[2] * hs];
-        var cc = it.T(c), nn = it.T([g[0] + n[0], g[1] + n[1], g[2] + n[2]]), gc = it.T(g);
-        var nv = [nn[0] - gc[0], nn[1] - gc[1], nn[2] - gc[2]];
-        var toEye = [-cc[0], -cc[1], D - cc[2]];
-        if (nv[0] * toEye[0] + nv[1] * toEye[1] + nv[2] * toEye[2] <= 0) return;
-        function corner(su, sv, r) {
-          return proj(it.T([c[0] + (u[0] * su + vv[0] * sv) * r, c[1] + (u[1] * su + vv[1] * sv) * r, c[2] + (u[2] * su + vv[2] * sv) * r]));
-        }
-        var lit = Math.max(0, nv[0] * light[0] + nv[1] * light[1] + nv[2] * light[2]);
-        var pts = [corner(-1, -1, hs), corner(1, -1, hs), corner(1, 1, hs), corner(-1, 1, hs)];
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (var i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.closePath();
-        ctx.fillStyle = body;
-        ctx.fill();
-        var outer = g[0] * n[0] + g[1] * n[1] + g[2] * n[2] === 1;
-        if (!outer) return;
-        var idx = C.indexOf(g, n);
-        var col = colorOf(state[idx]);
-        var sp2 = [corner(-1, -1, inset), corner(1, -1, inset), corner(1, 1, inset), corner(-1, 1, inset)];
-        ctx.beginPath();
-        ctx.moveTo(sp2[0][0], sp2[0][1]);
-        for (var j = 1; j < 4; j++) ctx.lineTo(sp2[j][0], sp2[j][1]);
-        ctx.closePath();
-        ctx.fillStyle = shade(col, 0.62 + 0.38 * lit);
-        ctx.fill();
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = Math.max(1, scale / D * 0.035);
-        ctx.strokeStyle = shade(col, 0.5 + 0.3 * lit);
-        ctx.stroke();
-      });
+    if (this.camera) {
+      var c = this.cameraAt(now);
+      this.yaw = c.yaw.x; this.pitch = c.pitch.x;
+      if (c.home) this.camera = null;
+    }
+    if (this.lighting) {
+      var l = this.lighting, q = l.dur ? Math.min(1, (now - l.t0) / l.dur) : 1;
+      this.dim = l.from + (l.to - l.from) * q;
+      if (q >= 1) { this.lighting = null; if (!l.to) this.lit = null; }
+    }
+    if (this.fading && now - this.fading.t0 >= this.fading.dur) this.fading = null;
+    this.draw(now);
+    if (done) { this.onMoveDone(done.move, done.tag); if (!this.anim) this.next(); }
+    if (this.anim || this.camera || this.lighting || this.fading) this.wake();
+  };
+
+  TurnView.prototype.draw = function (now) {
+    var a = this.anim, state = this.state, turn = null, fade = null, self = this;
+    function layer(move, share) {
+      var t = self.game.turning(move);
+      return { axis: t.axis, levels: t.levels, angle: root.Scene.fullAngle(move) * share };
+    }
+    if (a && a.calm) fade = { state: this.game.applyMove(state, a.move), p: a.p };
+    else if (a) turn = layer(a.move, M.swing(a.p));
+    else if (this.held) turn = layer(this.held.move, this.held.p);
+    var lit = this.lit && this.dim > 0 ? root.Scene.stickersOf(state, this.lit).concat(CENTERS) : null;
+    this.renderer.draw({
+      state: state, turn: turn, fade: fade, lit: lit, dim: this.dim, marks: this.marks,
+      yaw: this.yaw, pitch: this.pitch, zoom: this.zoom, theme: this.theme,
+      over: this.fading ? { copy: this.fading.copy, alpha: 1 - Math.max(0, Math.min(1, ((now || performance.now()) - this.fading.t0) / this.fading.dur)) } : null
     });
   };
+  var CENTERS = [4, 13, 22, 31, 40, 49];
+
+  /* the 3x3, on cube.js's states and moves */
+  var THREE = { n: 3, solved: C.solved, applyMove: C.applyMove, turning: root.Scene.turnOf };
+  function CubeView(canvas, opts) { TurnView.call(this, canvas, THREE, opts); }
+  CubeView.prototype = Object.create(TurnView.prototype);
 
   /* ---------- the flat net ---------- */
   var NET_OFFSET = { 0: [3, 0], 4: [0, 3], 2: [3, 3], 1: [6, 3], 5: [9, 3], 3: [3, 6] };   /* face index: [col, row] */
@@ -215,15 +216,22 @@
   }
 
   /* A read-only net drawn in an SVG, with optional cycle arrows. */
+  var PAD = 0.7;
+  /* An arrow has to read on all six sticker colors and on the page in both themes, and no one color does. So each is
+     drawn twice, dark and then white inside it. Corners are solid with a filled head, edges dashed with an open one. */
+  var ARROW = { casing: '#13202c', line: '#ffffff' };
   function Net(svg, opts) {
     this.svg = svg;
     this.size = (opts && opts.size) || 20;
     var s = this.size;
-    svg.setAttribute('viewBox', '0 0 ' + (12 * s) + ' ' + (9 * s));
+    var pad = Math.round(s * PAD);      /* room for an arrow that swings past the edge stickers */
+    svg.setAttribute('viewBox', [-pad, -pad, 12 * s + 2 * pad, 9 * s + 2 * pad].join(' '));
     var defs = el('defs', {}, svg);
     ['corner', 'edge', 'sticker'].forEach(function (kind) {
-      var m = el('marker', { id: svg.id + '-head-' + kind, viewBox: '0 0 10 10', refX: '8.5', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' }, defs);
-      el('path', { d: 'M0,0 L10,5 L0,10 z', 'class': 'arrowhead arrowhead-' + kind }, m);
+      var m = el('marker', { id: svg.id + '-head-' + kind, viewBox: '-1.5 -1.5 13 13', refX: '7', refY: '5', markerUnits: 'userSpaceOnUse', markerWidth: String(s * (kind === 'sticker' ? 0.42 : 0.62)), markerHeight: String(s * (kind === 'sticker' ? 0.42 : 0.62)), orient: 'auto-start-reverse' }, defs);
+      el('path', kind === 'edge' ? { d: 'M2,1.5 L8,5 L2,8.5', fill: 'none', stroke: ARROW.casing, 'stroke-width': 4.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } :
+        { d: 'M1.5,1 L9,5 L1.5,9 z', fill: ARROW.line, stroke: ARROW.casing, 'stroke-width': 1.7, 'stroke-linejoin': 'round' }, m);
+      if (kind === 'edge') el('path', { d: 'M2,1.5 L8,5 L2,8.5', fill: 'none', stroke: ARROW.line, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
     });
     this.rects = [];
     for (var i = 0; i < 54; i++) {
@@ -240,11 +248,20 @@
   Net.prototype.showCycles = function (cycles) {
     var g = this.arrows, self = this;
     while (g.firstChild) g.removeChild(g.firstChild);
+    function twice(name, shape, cls, head, thin) {
+      var under = el(name, shape, g), over = el(name, shape, g);
+      under.setAttribute('class', cls + ' casing');
+      over.setAttribute('class', cls);
+      if (head) over.setAttribute('marker-end', head);
+      [[under, ARROW.casing, thin ? 3 : 4.6], [over, ARROW.line, thin ? 1.1 : 2]].forEach(function (d) {
+        d[0].setAttribute('fill', 'none'); d[0].setAttribute('stroke', d[1]); d[0].setAttribute('stroke-width', d[2]);
+      });
+    }
     cycles.forEach(function (cyc) {
-      var st = cyc.stickers;
+      var st = cyc.stickers, thin = cyc.kind === 'sticker';
       if (st.length < 2) {
         var p0 = self.center(st[0]);
-        el('circle', { cx: p0[0], cy: p0[1], r: self.size * 0.32, 'class': 'cycle-ring cycle-' + cyc.kind }, g);
+        twice('circle', { cx: p0[0], cy: p0[1], r: self.size * 0.3 }, 'cycle-ring cycle-' + cyc.kind, null, thin);
         return;
       }
       for (var k = 0; k < st.length; k++) {
@@ -255,10 +272,9 @@
         var shorten = self.size * 0.28;
         var ex = q[0] - (q[0] - cx) / Math.hypot(q[0] - cx, q[1] - cy2) * shorten;
         var ey = q[1] - (q[1] - cy2) / Math.hypot(q[0] - cx, q[1] - cy2) * shorten;
-        el('path', {
-          d: 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy2.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1),
-          'class': 'cycle-arrow cycle-' + cyc.kind, 'marker-end': 'url(#' + self.svg.id + '-head-' + cyc.kind + ')'
-        }, g);
+        twice('path', {
+          d: 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy2.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1)
+        }, 'cycle-arrow cycle-' + cyc.kind, 'url(#' + self.svg.id + '-head-' + cyc.kind + ')', thin);
       }
     });
   };
@@ -293,7 +309,7 @@
   }
 
   root.CubeViews = {
-    SCHEME: SCHEME, FACE_NAMES: FACE_NAMES, colorOf: colorOf, CubeView: CubeView, Net: Net, netCell: netCell,
+    SCHEME: SCHEME, FACE_NAMES: FACE_NAMES, colorOf: colorOf, TurnView: TurnView, CubeView: CubeView, Net: Net, ARROW: ARROW, netCell: netCell,
     diagram: diagram, caseState: caseState, svgEl: el
   };
 })(this);

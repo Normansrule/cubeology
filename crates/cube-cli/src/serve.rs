@@ -8,7 +8,7 @@
 //! * Every response carries the same Content-Security-Policy as the page: only its own files, no outside fonts,
 //!   scripts, or connections.
 //!
-//! The web files are compiled in with `include_str!`, so the binary is the whole app. Without a WebAssembly build the
+//! The web files are compiled in with `include_bytes!`, so the binary is the whole app. Without a WebAssembly build the
 //! page finds `/api/health` and asks this server instead, so solving works in the downloaded app either way.
 
 use std::io::{BufRead, BufReader, Read, Write};
@@ -23,130 +23,81 @@ const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 64 * 1024;
 
 pub const CSP: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; \
-connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 struct Asset {
     path: &'static str,
-    body: &'static str,
+    body: &'static [u8],
     kind: &'static str,
 }
 
 const HTML: &str = "text/html; charset=utf-8";
 const JS: &str = "text/javascript; charset=utf-8";
+const CSS: &str = "text/css; charset=utf-8";
+const SVG: &str = "image/svg+xml";
+const TEXT: &str = "text/plain; charset=utf-8";
 const JSON: &str = "application/json; charset=utf-8";
+
+/// A file of `web/`, served at its own path.
+macro_rules! web {
+    ($name:literal, $kind:expr) => {
+        Asset {
+            path: concat!("/", $name),
+            body: include_bytes!(concat!("../../../web/", $name)),
+            kind: $kind,
+        }
+    };
+}
+
+/// A reference vector the page reads its algorithms from.
+macro_rules! vector {
+    ($name:literal) => {
+        Asset {
+            path: concat!("/vectors/", $name),
+            body: include_bytes!(concat!("../../../tests/vectors/", $name)),
+            kind: JSON,
+        }
+    };
+}
 
 /// Every file the page loads. `tests/serve.rs` checks this list against the files in `web/`.
 const ASSETS: &[Asset] = &[
     Asset {
         path: "/",
-        body: include_str!("../../../web/index.html"),
+        body: include_bytes!("../../../web/index.html"),
         kind: HTML,
     },
-    Asset {
-        path: "/index.html",
-        body: include_str!("../../../web/index.html"),
-        kind: HTML,
-    },
-    Asset {
-        path: "/app.css",
-        body: include_str!("../../../web/app.css"),
-        kind: "text/css; charset=utf-8",
-    },
-    Asset {
-        path: "/app.js",
-        body: include_str!("../../../web/app.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/cube.js",
-        body: include_str!("../../../web/cube.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/stages.js",
-        body: include_str!("../../../web/stages.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/view.js",
-        body: include_str!("../../../web/view.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/engine.js",
-        body: include_str!("../../../web/engine.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/worker.js",
-        body: include_str!("../../../web/worker.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/guides.js",
-        body: include_str!("../../../web/guides.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/lesson.js",
-        body: include_str!("../../../web/lesson.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/nxn.js",
-        body: include_str!("../../../web/nxn.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/bigview.js",
-        body: include_str!("../../../web/bigview.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/bld.js",
-        body: include_str!("../../../web/bld.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/puzzles.js",
-        body: include_str!("../../../web/puzzles.js"),
-        kind: JS,
-    },
-    Asset {
-        path: "/icon.svg",
-        body: include_str!("../../../web/icon.svg"),
-        kind: "image/svg+xml",
-    },
-    Asset {
-        path: "/vectors/pll.json",
-        body: include_str!("../../../tests/vectors/pll.json"),
-        kind: JSON,
-    },
-    Asset {
-        path: "/vectors/oll.json",
-        body: include_str!("../../../tests/vectors/oll.json"),
-        kind: JSON,
-    },
-    Asset {
-        path: "/vectors/trainer-algs.json",
-        body: include_str!("../../../tests/vectors/trainer-algs.json"),
-        kind: JSON,
-    },
-    Asset {
-        path: "/vectors/cube2.json",
-        body: include_str!("../../../tests/vectors/cube2.json"),
-        kind: JSON,
-    },
-    Asset {
-        path: "/vectors/cube4.json",
-        body: include_str!("../../../tests/vectors/cube4.json"),
-        kind: JSON,
-    },
-    Asset {
-        path: "/vectors/blind.json",
-        body: include_str!("../../../tests/vectors/blind.json"),
-        kind: JSON,
-    },
+    web!("index.html", HTML),
+    web!("tokens.css", CSS),
+    web!("app.css", CSS),
+    web!("theme.js", JS),
+    web!("motion.js", JS),
+    web!("scene.js", JS),
+    web!("render.js", JS),
+    web!("app.js", JS),
+    web!("cube.js", JS),
+    web!("stages.js", JS),
+    web!("view.js", JS),
+    web!("engine.js", JS),
+    web!("worker.js", JS),
+    web!("guides.js", JS),
+    web!("lesson.js", JS),
+    web!("nxn.js", JS),
+    web!("bigview.js", JS),
+    web!("bld.js", JS),
+    web!("puzzles.js", JS),
+    web!("timeline.js", JS),
+    web!("strip.js", JS),
+    web!("watch.js", JS),
+    web!("icon.svg", SVG),
+    web!("fonts/atkinson-next-latin.woff2", "font/woff2"),
+    web!("fonts/OFL.txt", TEXT),
+    vector!("pll.json"),
+    vector!("oll.json"),
+    vector!("trainer-algs.json"),
+    vector!("cube2.json"),
+    vector!("cube4.json"),
+    vector!("blind.json"),
 ];
 
 /// `cubeology serve [--port N] [--no-open]`
@@ -237,7 +188,7 @@ impl Response {
     fn text(status: u16, message: &str) -> Response {
         Response {
             status,
-            kind: "text/plain; charset=utf-8",
+            kind: TEXT,
             body: format!("{message}\n").into_bytes(),
         }
     }
@@ -329,7 +280,7 @@ fn respond(req: &Request, port: u16) -> Response {
             Some(a) => Response {
                 status: 200,
                 kind: a.kind,
-                body: a.body.as_bytes().to_vec(),
+                body: a.body.to_vec(),
             },
             None => Response::text(404, "There is no such page here."),
         },
