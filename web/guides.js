@@ -13,7 +13,7 @@
       title: 'Beginner, layer by layer',
       intro: 'The method most people learn first. Build a white cross on the bottom, finish the white corners, fill ' +
         'in the middle layer, and then finish the yellow top in four short steps. It takes more turns than the ' +
-        'faster methods, but there is very little to memorize. The Layer by layer button on the Cube tab solves ' +
+        'faster methods, but there is very little to memorize. The Layer by layer button under Your cube solves ' +
         'your cube this way, one stage at a time, and says why each step works.',
       sections: [
         { title: 'The white cross', text: 'No algorithm here. Find each white edge and bring it down so white is on the ' +
@@ -47,7 +47,7 @@
       intro: 'The method most speedcubers use. The cross is the same as the beginner method, but planned in full ' +
         'before the first turn. Then each bottom corner is paired with the middle edge next to it and the pair goes ' +
         'in together, so the first two layers finish in four pairs. The last layer is oriented (OLL) and then ' +
-        'permuted (PLL). The CFOP pairs button on the Cube tab solves your cube this way.',
+        'permuted (PLL). The CFOP pairs button under Your cube solves your cube this way.',
       sections: [
         { title: 'Cross', text: 'Build the white cross on the bottom. Try to plan all four edges before you turn, and ' +
           'keep the cube in one grip so the pairs that follow are easy to see.' },
@@ -120,7 +120,7 @@
       intro: 'Look at the cube, memorize it as letters, put on a blindfold, and solve it one piece at a time. Old Pochmann ' +
         'swaps one piece at a time into place with two PLL algorithms and is the usual first method; M2 is a faster way ' +
         'to do the edges. Every swap, setup, and table entry below is checked on Cubeology\u2019s engine, and the tracer ' +
-        'at the end writes the letters and moves for the cube on the Cube tab.',
+        'at the end writes the letters and moves for the cube under Your cube.',
       sections: [
         { title: 'The letters', special: 'letters', text: 'Every sticker gets a letter, so a memorized cycle is a short ' +
           'word. Cubeology uses Speffz, built from the rules its page gives: faces in the order U, L, F, R, B, D, and on ' +
@@ -148,7 +148,7 @@
           'taken from the page: after an odd number of targets, UF and DB trade algorithms, and so do FU and BD; and the ' +
           'corners go first, with Old Pochmann, after which the edges are traced on the cube as it is and never need a ' +
           'parity step.' },
-        { title: 'Trace my cube', special: 'trace', text: 'Cubeology reads the cube on the Cube tab and writes out the ' +
+        { title: 'Trace my cube', special: 'trace', text: 'Cubeology reads the cube under Your cube and writes out the ' +
           'letters to memorize and every move that follows from them. Scramble it there first, or set up any position.' }
       ]
     }

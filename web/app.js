@@ -1,4 +1,4 @@
-/* Cubeology's page: the tabs, the cube and its controls, solving and playback, entering a cube, the algorithm
+/* Cubeology's page: the screens, the cube and its controls, solving and playback, entering a cube, the algorithm
    library, the method guides, and the cheat sheets. The permutations lesson is in lesson.js. */
 (function () {
   'use strict';
@@ -41,34 +41,40 @@
     return wrap;
   }
 
-  /* ===================== tabs ===================== */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  function selectTab(tab, focus) {
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      $(t.getAttribute('aria-controls')).hidden = !on;
+  /* ===================== the screens ===================== */
+  /* Five areas, each with one or more screens. A screen is its name after the #, so links, bookmarks, and the browser's
+     Back button all work; the names the first version used still open the same screens. */
+  var AREAS = { watch: ['watch'], train: ['train'], learn: ['methods', 'perm'], library: ['algs', 'sizes', 'sheets'], yours: ['cube', 'enter'] };
+  var screen = '';
+  function areaOf(name) { return Object.keys(AREAS).filter(function (a) { return AREAS[a].indexOf(name) >= 0; })[0]; }
+  function currentTab() { return screen; }
+  function select(name) {
+    var area = areaOf(name);
+    if (!area || name === screen) return;
+    screen = name;
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) { p.hidden = p.id !== 'panel-' + name; });
+    document.body.setAttribute('data-screen', name);
+    Array.prototype.forEach.call(document.querySelectorAll('.areas a'), function (a) {
+      var here = a.getAttribute('data-area') === area;
+      if (here) a.setAttribute('aria-current', AREAS[area].length > 1 ? 'true' : 'page'); else a.removeAttribute('aria-current');
     });
-    if (focus) tab.focus();
-    var name = tab.id.replace('tab-', '');
-    if (history.replaceState) history.replaceState(null, '', name === 'cube' ? location.pathname + location.search : '#' + name);
+    Array.prototype.forEach.call(document.querySelectorAll('.pages [data-area]'), function (row) { row.hidden = row.getAttribute('data-area') !== area; });
+    Array.prototype.forEach.call(document.querySelectorAll('.pages a'), function (a) {
+      if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     if (name === 'cube') view.draw();
     document.dispatchEvent(new CustomEvent('cubeology:tab', { detail: name }));
   }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { selectTab(t, false); });
-    t.addEventListener('keydown', function (e) {
-      var j = null;
-      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') j = (i + tabs.length - 1) % tabs.length;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = tabs.length - 1;
-      if (j !== null) { e.preventDefault(); selectTab(tabs[j], true); }
-    });
+  function showTab(name) {
+    if (!areaOf(name) || name === screen) return;
+    history.pushState(null, '', '#' + name);
+    select(name);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', function () {
+    var name = location.hash.slice(1) || 'watch';
+    if (areaOf(name) && name !== screen) { select(name); window.scrollTo(0, 0); }
   });
-  function currentTab() { return tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0].id.replace('tab-', ''); }
-  function showTab(name) { var t = $('tab-' + name); if (t) selectTab(t, false); }
 
   function engineReady() { return B.state.mode === 'wasm' || B.state.mode === 'api'; }
 
@@ -428,6 +434,27 @@
     return null;
   });
 
+  /* put a position on the turning cube with the timer armed, for the person to solve */
+  function tryIt(state) {
+    showTab('cube');
+    view.flush(); closeSolution();
+    view.setState(state); net.update(view.state);
+    undoStack = []; turnsMade = 0; $('move-count').textContent = '0'; resetTimer();
+    timer.armed = true;
+    setStatus('Your turn. The timer starts with your first move.');
+    idle();
+    $('cube-canvas').focus();
+  }
+  $('btn-solve-watch').addEventListener('click', function () {
+    view.flush();
+    if (C.isSolved(view.state)) { setStatus('It is already solved.'); return; }
+    var state = view.state;
+    showTab('watch');
+    window.Watch.show({ start: state, scramble: null, method: $('watch-method').value, play: true });
+  });
+  /* a shape on each color, on every cube at once */
+  function setShapes(on) { view.setMarks(on); document.dispatchEvent(new CustomEvent('cubeology:shapes', { detail: on })); }
+
   function showOnCube(alg, label) {
     var r = C.tryParse(alg);
     if (r.error) return;
@@ -463,6 +490,32 @@
   }
 
   /* ===================== algorithm library ===================== */
+  /* the trainer's algorithms as cards: in the library, and on the Train screen */
+  function trainerGrid() {
+    var grid = h('div', { 'class': 'grid' });
+    var label = function (a) { return a.title.replace(/^\d+ \u00b7 /, '').replace(/ \u2014 /g, ': '); };
+    vectors.trainer.algs.forEach(function (a) {
+      var note = typeNote(a.type);
+      if (a.type === 'oll') {
+        /* computed here: a different algorithm in the set that solves the very same orientation case */
+        var key = C.orientationKey(C.caseOf(a.alg));
+        var twin = vectors.trainer.algs.filter(function (b) {
+          return b.type === 'oll' && b.alg !== a.alg && C.orientationKey(C.caseOf(b.alg)) === key;
+        })[0];
+        if (twin) note += '. Solves the same case as \u201c' + label(twin) + '\u201d: the trainer gives one case two names';
+      }
+      /* a case number in a trainer title is the trainer's: check it against the sourced case with that number */
+      var num = /\bOLL (\d+)\b/.exec(a.title);
+      if (num) {
+        var sourced = vectors.oll.cases.filter(function (c) { return c.number === Number(num[1]); })[0];
+        if (!sourced) note += '. The number ' + num[1] + ' is the trainer\u2019s label; that case is not yet sourced here, so the number is unchecked';
+        else if (C.orientationKey(C.caseOf(a.alg)) === C.orientationKey(C.caseOf(sourced.alg))) note += '. Checked: it solves OLL ' + num[1] + ', as its title says';
+        else note += '. The trainer calls this OLL ' + num[1] + ', but it solves a different case';
+      }
+      grid.appendChild(algCard({ alg: a.alg, label: label(a), note: note }, a.type === 'oll' || a.type === 'oll-edge' ? 'oll' : 'full'));
+    });
+    return grid;
+  }
   var algSet = 'pll';
   function renderAlgs() {
     var intro = $('alg-intro'), list = $('alg-list'), sets = $('alg-sets');
@@ -520,29 +573,7 @@
         'one does what its title says: last-layer algorithms keep the first two layers, the A-perm, U-perm, T-perm, and ' +
         'Y-perm move exactly the pieces their names promise, F2L inserts keep the cross, and second-layer inserts keep ' +
         'the first layer.' }));
-      var grid = h('div', { 'class': 'grid' });
-      var label = function (a) { return a.title.replace(/^\d+ \u00b7 /, '').replace(/ \u2014 /g, ': '); };
-      vectors.trainer.algs.forEach(function (a) {
-        var note = typeNote(a.type);
-        if (a.type === 'oll') {
-          /* computed here: a different algorithm in the set that solves the very same orientation case */
-          var key = C.orientationKey(C.caseOf(a.alg));
-          var twin = vectors.trainer.algs.filter(function (b) {
-            return b.type === 'oll' && b.alg !== a.alg && C.orientationKey(C.caseOf(b.alg)) === key;
-          })[0];
-          if (twin) note += '. Solves the same case as \u201c' + label(twin) + '\u201d: the trainer gives one case two names';
-        }
-        /* a case number in a trainer title is the trainer's: check it against the sourced case with that number */
-        var num = /\bOLL (\d+)\b/.exec(a.title);
-        if (num) {
-          var sourced = vectors.oll.cases.filter(function (c) { return c.number === Number(num[1]); })[0];
-          if (!sourced) note += '. The number ' + num[1] + ' is the trainer\u2019s label; that case is not yet sourced here, so the number is unchecked';
-          else if (C.orientationKey(C.caseOf(a.alg)) === C.orientationKey(C.caseOf(sourced.alg))) note += '. Checked: it solves OLL ' + num[1] + ', as its title says';
-          else note += '. The trainer calls this OLL ' + num[1] + ', but it solves a different case';
-        }
-        grid.appendChild(algCard({ alg: a.alg, label: label(a), note: note }, a.type === 'oll' || a.type === 'oll-edge' ? 'oll' : 'full'));
-      });
-      list.appendChild(grid);
+      list.appendChild(trainerGrid());
     }
   }
   function typeNote(t) {
@@ -679,7 +710,7 @@
         radios.appendChild(h('span', {}, [input, h('label', { 'for': id, text: o[1] })]));
       });
       form.appendChild(radios);
-      var go = h('button', { 'class': 'primary', type: 'button', id: 'btn-trace', text: 'Trace the cube on the Cube tab' });
+      var go = h('button', { 'class': 'primary', type: 'button', id: 'btn-trace', text: 'Trace the cube under Your cube' });
       var out = h('div', { 'class': 'trace-out', id: 'trace-out', 'aria-live': 'polite' });
       go.addEventListener('click', function () { traceInto(out, document.querySelector('input[name="trace-method"]:checked').value); });
       form.appendChild(go);
@@ -693,7 +724,7 @@
     clear(out);
     var r = method === 'm2' ? BLD.solveM2(view.state, vectors.blind) : BLD.solveOP(view.state, vectors.blind);
     if (!r.ok) { out.appendChild(h('p', { 'class': 'verdict verdict-bad', text: 'Cubeology cannot trace this cube: ' + r.error + '.' })); return; }
-    if (!r.edges.length && !r.corners.length) { out.appendChild(h('p', { text: 'The cube on the Cube tab is solved, so there is nothing to memorize. Scramble it there and trace it again.' })); return; }
+    if (!r.edges.length && !r.corners.length) { out.appendChild(h('p', { text: 'The cube under Your cube is solved, so there is nothing to memorize. Scramble it there and trace it again.' })); return; }
     var memo = h('dl', { 'class': 'memo' });
     var parts = method === 'm2' ? [['Corners, first', r.cornerPairs], ['Edges, for M2', r.edgePairs]] : [['Edges', r.edgePairs], ['Corners', r.cornerPairs]];
     parts.forEach(function (p) { memo.appendChild(h('dt', { text: p[0] })); memo.appendChild(h('dd', { 'class': 'memo-letters', text: p[1] || 'none' })); });
@@ -942,6 +973,7 @@
   function showEngine(st) {
     var chip = $('engine-status'), note = $('engine-note');
     chip.className = 'engine engine-' + st.mode;
+    chip.hidden = st.mode === 'wasm' || st.mode === 'api';     /* only worth a word while it loads or when it is missing */
     if (st.mode === 'starting') { chip.textContent = 'Loading the engine…'; return; }
     if (st.mode === 'wasm') chip.textContent = 'Engine ready, running in this page';
     else if (st.mode === 'api') chip.textContent = 'Engine ready, running on this computer';
@@ -968,12 +1000,12 @@
   B.onChange(showEngine);
   net.update(view.state);
   paintEditor();
-  vectorsReady.then(function () { renderAlgs(); renderGuide(); renderSheet(); });
+  vectorsReady.then(function () { renderAlgs(); renderGuide(); renderSheet(); if (vectors) $('train-list').appendChild(trainerGrid()); });
   document.addEventListener('cubeology:tab', function (e) { if (e.detail === 'cube') { net.update(view.state); recognize(); } });
-  var start = location.hash.replace('#', '');
-  if (start && $('tab-' + start)) showTab(start);
+  select(areaOf(location.hash.slice(1)) ? location.hash.slice(1) : 'watch');
   idle();
   view.draw();
 
-  window.CubeologyApp = { showOnCube: showOnCube, chips: chips, view: view, engineReady: engineReady, vectorsReady: vectorsReady, showTab: showTab };
+  window.CubeologyApp = { showOnCube: showOnCube, chips: chips, view: view, engineReady: engineReady, vectorsReady: vectorsReady, showTab: showTab, current: currentTab,
+    randomTurns: randomTurns, seed: seed, tryIt: tryIt, setShapes: setShapes };
 })();

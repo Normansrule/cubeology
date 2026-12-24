@@ -1,4 +1,4 @@
-/* The Other sizes tab: a 2x2, 4x4, or 5x5 to turn and scramble, and the guides for them (the 2x2's beginner method
+/* The Other sizes screen: a 2x2, 4x4, or 5x5 to turn and scramble, and the guides for them (the 2x2's beginner method
    and Ortega; reduction and parity for the 4x4 and 5x5). Every algorithm comes from tests/vectors/cube2.json,
    cube4.json, or trainer-algs.json, by reference, and tests/js/cube2.test.js and cube4.test.js check each one on
    nxn.js against what its card says. */
@@ -28,6 +28,7 @@
   $('big-speed').addEventListener('change', syncSpeed);
   syncSpeed();
 
+  document.addEventListener('cubeology:shapes', function (e) { view.setMarks(e.detail); });
   function setStatus(t) { $('big-status').textContent = t || ''; }
   function showSolved(solved) { $('big-solved').classList.toggle('on', solved); }
   function moveDone(m, tag) {
@@ -148,9 +149,8 @@
     userMoves(r.moves);
     setStatus('Doing ' + plural(r.moves.length, 'turn', 'turns') + ': ' + X.format(r.moves) + '.');
   });
-  function currentTab() { var t = document.querySelector('[role="tab"][aria-selected="true"]'); return t ? t.id.replace('tab-', '') : ''; }
   document.addEventListener('keydown', function (e) {
-    if (currentTab() !== 'sizes' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (APP.current() !== 'sizes' || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var letters = { u: 'U', r: 'R', f: 'F', d: 'D', l: 'L', b: 'B', x: 'x', y: 'y', z: 'z' };

@@ -185,11 +185,6 @@
     if (this.anim || this.camera || this.lighting || this.fading) this.wake();
   };
 
-  /* How far a turn has come after a share p of its time: the turn spring, squeezed so it is home when its time is up.
-     It goes about one degree past and settles back, as a real layer does. */
-  var TURN = M.spring({ from: 0, to: 1, response: M.PRESETS.turn.response, damping: M.PRESETS.turn.damping });
-  function swing(p) { return p >= 1 ? 1 : TURN.at(p * TURN.settled).x; }
-
   TurnView.prototype.draw = function (now) {
     var a = this.anim, state = this.state, turn = null, fade = null, self = this;
     function layer(move, share) {
@@ -197,7 +192,7 @@
       return { axis: t.axis, levels: t.levels, angle: root.Scene.fullAngle(move) * share };
     }
     if (a && a.calm) fade = { state: this.game.applyMove(state, a.move), p: a.p };
-    else if (a) turn = layer(a.move, swing(a.p));
+    else if (a) turn = layer(a.move, M.swing(a.p));
     else if (this.held) turn = layer(this.held.move, this.held.p);
     var lit = this.lit && this.dim > 0 ? root.Scene.stickersOf(state, this.lit).concat(CENTERS) : null;
     this.renderer.draw({

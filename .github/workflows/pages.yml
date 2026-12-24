@@ -38,6 +38,7 @@ jobs:
           node tests/js/tokens.test.js
           node tests/js/motion.test.js
           node tests/js/scene.test.js
+          node tests/js/timeline.test.js
       - name: The WebAssembly, in release mode
         run: cargo build --release --locked -p cube-wasm --target wasm32-unknown-unknown
       - name: The WebAssembly answers through the page's buffer protocol

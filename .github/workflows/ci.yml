@@ -42,6 +42,7 @@ jobs:
           node tests/js/tokens.test.js
           node tests/js/motion.test.js
           node tests/js/scene.test.js
+          node tests/js/timeline.test.js
 
   lint:
     name: Lint, WebAssembly, and vectors

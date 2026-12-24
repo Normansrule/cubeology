@@ -47,6 +47,11 @@
     return { at: at, settled: settled };
   }
 
+  /* How far a turn has come after a share p of its time: the turn spring, squeezed so it is home when its time is up.
+     It goes about one degree past and settles back, as a real layer does. */
+  var TURN = spring({ from: 0, to: 1, response: PRESETS.turn.response, damping: PRESETS.turn.damping });
+  function swing(p) { return p <= 0 ? 0 : (p >= 1 ? 1 : TURN.at(p * TURN.settled).x); }
+
   /* ---------- the person's preference, read live ---------- */
   var query = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function reduced() { return !!(query && query.matches); }
@@ -58,7 +63,7 @@
     return function () { query.removeEventListener('change', on); };
   }
 
-  var API = { spring: spring, PRESETS: PRESETS, reduced: reduced, onReducedChange: onReducedChange };
+  var API = { spring: spring, PRESETS: PRESETS, swing: swing, reduced: reduced, onReducedChange: onReducedChange };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Motion = API;
 })(typeof window !== 'undefined' ? window : this);
