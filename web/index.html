@@ -9,6 +9,8 @@
 <meta name="description" content="Cubeology: turn a 3x3 puzzle cube, scramble and solve it step by step, check a cube you enter, learn the algorithms and methods (2x2, 4x4, 5x5, and blindfolded too), and see the permutations underneath.">
 <title>Cubeology: turn, solve, and understand the cube</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -25,6 +27,7 @@
       <p class="tagline">Turn it, solve it, and see the math inside it.</p>
     </div>
   </div>
+  <button id="btn-theme" type="button">Dark</button>
   <p class="engine" id="engine-status" role="status" aria-live="polite">Loading the engine…</p>
 </header>
 
@@ -271,6 +274,7 @@
   <p>Rubik's Cube is a registered trademark of its owner; Cubeology is an independent project.</p>
 </footer>
 
+<script src="theme.js"></script>
 <script src="cube.js"></script>
 <script src="stages.js"></script>
 <script src="view.js"></script>

@@ -1,0 +1,65 @@
+/* Cubeology's design tokens: the only place a color, a type size, or a space is chosen. tests/js/tokens.test.js checks
+   the contrast of every pair in both themes. The dark block is written twice because a page cannot say "the system is
+   dark, or the person chose dark" in one selector; the same test keeps the two copies equal. */
+
+@font-face {
+  font-family: "Atkinson Next";
+  src: url("fonts/atkinson-next-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* the room: the page, the stage the cube stands on, and the desk its controls lie on */
+  --ground: #dbe3ea; --stage: #c9d4de; --panel: #f5f8fa;
+  --ink: #13202c; --quiet: #475766; --line: #b4c1cd; --field-edge: #66788a;
+  --accent: #1d5bb8; --accent-ink: #ffffff; --focus: #0b57d0;
+  --good: #11603a; --good-bg: #e0f1e7; --bad: #962217; --bad-bg: #fbe7e4;
+  --cube-body: #1b2128;
+
+  /* stickers, as the cube shows them */
+  --s-U: #f5d327; --s-D: #f6f6f1; --s-F: #1f63c6; --s-B: #1f9a58; --s-R: #c8302b; --s-L: #f08a1d;
+  /* move tiles: the same faces, deep enough to carry a letter */
+  --c-U: #f5d327; --c-U-ink: #1b1d12;
+  --c-D: #ffffff; --c-D-ink: #1b1f25;
+  --c-F: #1d5bb8; --c-F-ink: #ffffff;
+  --c-B: #13723f; --c-B-ink: #ffffff;
+  --c-R: #b8291f; --c-R-ink: #ffffff;
+  --c-L: #f08a1d; --c-L-ink: #1d1407;
+  --c-other: #d3dce4; --c-other-ink: #13202c;
+
+  /* type: six sizes; the largest is for the timer alone */
+  --font: "Atkinson Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --t-small: 0.9375rem; --t-body: 1.0625rem; --t-lead: 1.25rem; --t-title: 1.625rem; --t-stage: 2.125rem; --t-clock: 5.5rem;
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px; --s6: 52px;
+  /* corners: a tile, a control, the stage */
+  --r-tile: 6px; --r-control: 10px; --r-stage: 20px;
+  --shadow: none;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #17222d; --stage: #21303e; --panel: #263746;
+    --ink: #edf3f8; --quiet: #adbccb; --line: #3c5062; --field-edge: #8a9bab;
+    --accent: #8db7f5; --accent-ink: #0d1a28; --focus: #9cc2ff;
+    --good: #86dba6; --good-bg: #14301f; --bad: #ffa79c; --bad-bg: #3a1c19;
+    --cube-body: #0a0f14;
+    --c-D: #e9eae4; --c-other: #3a4c5d; --c-other-ink: #edf3f8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground: #17222d; --stage: #21303e; --panel: #263746;
+  --ink: #edf3f8; --quiet: #adbccb; --line: #3c5062; --field-edge: #8a9bab;
+  --accent: #8db7f5; --accent-ink: #0d1a28; --focus: #9cc2ff;
+  --good: #86dba6; --good-bg: #14301f; --bad: #ffa79c; --bad-bg: #3a1c19;
+  --cube-body: #0a0f14;
+  --c-D: #e9eae4; --c-other: #3a4c5d; --c-other-ink: #edf3f8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}

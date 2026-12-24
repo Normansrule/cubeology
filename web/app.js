@@ -81,15 +81,9 @@
   var turnsMade = 0;
   var timer = { armed: false, start: 0, stop: 0, tick: null };
 
-  function bodyColor() {
-    var v = getComputedStyle(document.documentElement).getPropertyValue('--cube-body').trim();
-    view.body = v || '#1d2127';
-  }
+  function bodyColor() { view.body = window.Theme.color('--cube-body'); }
   bodyColor();
-  if (window.matchMedia) {
-    var dark = window.matchMedia('(prefers-color-scheme: dark)');
-    if (dark.addEventListener) dark.addEventListener('change', function () { bodyColor(); view.draw(); });
-  }
+  document.addEventListener('cubeology:theme', function () { bodyColor(); view.draw(); });
 
   function setStatus(text) { $('status').textContent = text || ''; }
 

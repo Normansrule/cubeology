@@ -25,15 +25,9 @@
   var size = 2, undoList = [], turns = 0, player = null, playing = false;
   var view = new BV.NView($('big-canvas'), size, { onMoveDone: moveDone, onIdle: idle });
   view.reduced = reduced;
-  function bodyColor() {
-    var v = getComputedStyle(document.documentElement).getPropertyValue('--cube-body').trim();
-    view.body = v || '#1d2127';
-  }
+  function bodyColor() { view.body = window.Theme.color('--cube-body'); }
   bodyColor();
-  if (window.matchMedia) {
-    var dark = window.matchMedia('(prefers-color-scheme: dark)');
-    if (dark.addEventListener) dark.addEventListener('change', function () { bodyColor(); view.draw(); });
-  }
+  document.addEventListener('cubeology:theme', function () { bodyColor(); view.draw(); });
   /* turn speed: Instant when the system asks for reduced motion, as on the 3x3 */
   if (reduced) $('big-speed').value = '0';
   function syncSpeed() { var v = Number($('big-speed').value); view.speed = v; view.reduced = v === 0; }

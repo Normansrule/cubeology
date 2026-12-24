@@ -1,60 +1,13 @@
 /* Cubeology. One idea carries the look: notation is drawn as stickers. Every move chip is the color of the face it
    turns, so an algorithm reads like a strip of the cube itself. Everything around it stays quiet. */
 
+/* Names the older screens use, pointed at the tokens in tokens.css. */
 :root {
-  --bg: #e9edf2;
-  --panel: #ffffff;
-  --panel-2: #f4f6f9;
-  --ink: #16202b;
-  --muted: #4a5664;
-  --line: #ccd4dd;
-  --accent: #1d5bb8;
-  --accent-ink: #ffffff;
-  --good: #17703f;
-  --good-bg: #e5f4eb;
-  --bad: #a52a20;
-  --bad-bg: #fbeae8;
-  --focus: #0b57d0;
-  --cube-body: #1b1f25;
-  --shadow: 0 1px 2px rgba(22, 32, 43, 0.08), 0 4px 14px rgba(22, 32, 43, 0.06);
-
-  /* stickers, as the cube shows them */
-  --s-U: #f5d327; --s-D: #f6f6f1; --s-F: #1f63c6; --s-B: #1f9a58; --s-R: #c8302b; --s-L: #f08a1d;
-  /* chips: the same faces, deep enough to carry text */
-  --c-U: #f5d327; --c-U-ink: #1b1d12;
-  --c-D: #ffffff; --c-D-ink: #1b1f25;
-  --c-F: #1d5bb8; --c-F-ink: #ffffff;
-  --c-B: #13723f; --c-B-ink: #ffffff;
-  --c-R: #b8291f; --c-R-ink: #ffffff;
-  --c-L: #f08a1d; --c-L-ink: #1d1407;
-  --c-other: #dfe4ea; --c-other-ink: #16202b;
-
-  --font: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-notation: "Avenir Next Condensed", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --radius: 10px;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11151a;
-    --panel: #181e25;
-    --panel-2: #1e252d;
-    --ink: #e8edf3;
-    --muted: #a8b3bf;
-    --line: #2e3944;
-    --accent: #7eaaf0;
-    --accent-ink: #0b1420;
-    --good: #7fd6a0;
-    --good-bg: #12291c;
-    --bad: #ff9c90;
-    --bad-bg: #2e1614;
-    --focus: #8ab4ff;
-    --cube-body: #07090b;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --c-D: #e9eae4;
-    --c-other: #2a333d; --c-other-ink: #e8edf3;
-  }
+  --bg: var(--ground);
+  --panel-2: var(--ground);
+  --muted: var(--quiet);
+  --font-notation: var(--font);
+  --radius: var(--r-control);
 }
 
 * { box-sizing: border-box; }
@@ -64,8 +17,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: var(--t-body);
+  line-height: 1.5;
 }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; font-weight: 650; }
 h1 { font-size: 1.75rem; letter-spacing: -0.01em; }
@@ -137,7 +90,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 input, select {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.65rem; min-height: 2.5rem;
+  background: var(--panel); border: 1px solid var(--field-edge); border-radius: 8px; padding: 0.5rem 0.65rem; min-height: 2.5rem;
 }
 input:focus-visible, select:focus-visible { outline-offset: 0; }
 
@@ -163,7 +116,7 @@ input:focus-visible, select:focus-visible { outline-offset: 0; }
 .stage { min-width: 0; }
 #cube-canvas {
   display: block; width: 100%; max-width: 560px; aspect-ratio: 1 / 1; margin: 0 auto; touch-action: none; cursor: grab;
-  border-radius: 18px; background: radial-gradient(circle at 50% 42%, var(--panel) 0%, var(--bg) 72%);
+  border-radius: var(--r-stage); background: var(--stage);
 }
 #cube-canvas:active { cursor: grabbing; }
 .readouts { display: flex; gap: 1.25rem; align-items: baseline; justify-content: center; margin: 0.4rem 0 0.75rem; flex-wrap: wrap; }
@@ -295,7 +248,7 @@ input:focus-visible, select:focus-visible { outline-offset: 0; }
 /* ---------- other sizes ---------- */
 #big-canvas {
   display: block; width: 100%; max-width: 560px; aspect-ratio: 1 / 1; margin: 0 auto; touch-action: none; cursor: grab;
-  border-radius: 18px; background: radial-gradient(circle at 50% 42%, var(--panel) 0%, var(--bg) 72%);
+  border-radius: var(--r-stage); background: var(--stage);
 }
 #big-canvas:active { cursor: grabbing; }
 #big-player-alg { margin-bottom: 0.6rem; }
@@ -411,7 +364,11 @@ table.data .chips { padding: 0.15rem 0; }
 
 /* ---------- print: the cheat sheet alone ---------- */
 @media print {
-  :root { --panel: #ffffff; --ink: #000000; --muted: #333333; --line: #999999; --cube-body: #222222; }
+  /* paper is white whatever the screen's theme is */
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --ground: #ffffff; --stage: #ffffff; --panel: #ffffff; --ink: #000000; --quiet: #333333; --line: #999999; --cube-body: #222222;
+    color-scheme: light;
+  }
   body { background: #ffffff; color: #000000; font-size: 11pt; }
   .top, .tabs, .foot, .skip, .notice, .sheet-controls, [role="tabpanel"] > h1, [role="tabpanel"] > .lede { display: none !important; }
   main { padding: 0; max-width: none; }
