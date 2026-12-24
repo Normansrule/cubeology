@@ -41,12 +41,14 @@
   syncSpeed();
 
   function setStatus(t) { $('big-status').textContent = t || ''; }
+  function showSolved(solved) { $('big-solved').classList.toggle('on', solved); }
   function moveDone(m, tag) {
+    showSolved(view.cube.isSolved(view.state));
     if (tag && tag.source === 'user') { turns++; $('big-count').textContent = String(turns); }
   }
   function idle() {
     var solved = view.cube.isSolved(view.state);
-    $('big-solved').classList.toggle('on', solved);
+    showSolved(solved);
     $('big-state').textContent = 'The ' + size + 'x' + size + ' is ' + (solved ? 'solved.' : 'not solved.');
     if (playing) { if (player && player.pos < player.moves.length) stepForward(); else stopPlaying(); }
   }

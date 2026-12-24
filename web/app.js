@@ -110,8 +110,13 @@
   }
   function resetTimer() { clearInterval(timer.tick); timer.tick = null; timer.armed = false; $('timer').textContent = fmtTime(0); }
 
+  /* the badge follows every turn, so it never says Solved over a cube that is not */
+  function showSolved(solved) { $('solved-flag').classList.toggle('on', solved); }
   function moveDone(m, tag) {
     net.update(view.state);
+    showSolved(C.isSolved(view.state));
+    recognizeId++;                 /* an answer about an earlier position is out of date */
+    if (engineReady()) clear($('ll-readout'));
     if (tag && tag.source === 'user') {
       turnsMade++;
       $('move-count').textContent = String(turnsMade);
@@ -126,7 +131,7 @@
   }
   function idle() {
     var solved = C.isSolved(view.state);
-    $('solved-flag').classList.toggle('on', solved);
+    showSolved(solved);
     $('cube-state').textContent = solved ? 'The cube is solved.' : 'The cube is not solved.';
     if (playing) { if (sol && sol.pos < sol.moves.length) stepForward(); else stopPlaying(); }
     recognize();

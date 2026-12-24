@@ -1,0 +1,11 @@
+{
+  "name": "cubeology-browser-tests",
+  "private": true,
+  "description": "Tests of the page in a real browser. Everything else in this repository runs without them.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

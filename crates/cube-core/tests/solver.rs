@@ -55,15 +55,14 @@ fn every_reference_scramble_is_solved_in_a_few_more_moves_than_kociemba_at_most(
 #[test]
 fn an_impossible_cube_is_refused_with_its_reason() {
     let v = solve(
-        &json("solvable.json")
+        json("solvable.json")
             .as_array()
             .unwrap()
             .iter()
             .find(|c| c["rule"] == "twist")
             .unwrap()["facelets"]
             .as_str()
-            .unwrap()
-            .to_string(),
+            .unwrap(),
         Options::default(),
     )
     .unwrap_err();

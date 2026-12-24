@@ -7,3 +7,7 @@ __pycache__/
 web/cube_wasm.wasm
 /site/
 /dist/
+# browser tests: the installed packages and what a run leaves behind
+node_modules/
+/tests/browser/test-results/
+/tests/browser/playwright-report/
