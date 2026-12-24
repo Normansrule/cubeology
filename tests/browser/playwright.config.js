@@ -20,7 +20,9 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: url, browserName: 'chromium', trace: 'retain-on-failure' },
+  use: { baseURL: url, browserName: 'chromium', trace: 'retain-on-failure',
+    /* without these, some Chromium builds round the width of each letter and some do not, and the pictures differ */
+    launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text'] } },
   webServer: {
     command: `cargo run --locked -p cube-cli -- serve --no-open --port ${PORT}`,
     cwd: '../..',
