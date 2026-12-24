@@ -88,6 +88,42 @@ fn json(r: &Reply) -> Value {
     serde_json::from_slice(&r.body).expect("a JSON body")
 }
 
+/// Every file under `dir` that the page can load, as a path relative to `web/` with forward slashes.
+fn collect(dir: &Path, prefix: &str, out: &mut Vec<String>) {
+    for entry in std::fs::read_dir(dir).expect("a folder of web/") {
+        let path = entry.expect("an entry").path();
+        let name = path.file_name().and_then(|n| n.to_str()).expect("a name");
+        if name.starts_with('.') || name.ends_with(".wasm") {
+            continue;
+        }
+        if path.is_dir() {
+            collect(&path, &format!("{prefix}{name}/"), out);
+        } else {
+            out.push(format!("{prefix}{name}"));
+        }
+    }
+}
+
+#[test]
+fn the_page_and_the_server_have_the_same_policy() {
+    let server = start();
+    let home = get(server.port, "/", &format!("127.0.0.1:{}", server.port));
+    let sent = home
+        .head
+        .lines()
+        .find_map(|l| l.strip_prefix("Content-Security-Policy: "))
+        .expect("a policy header");
+    let page = String::from_utf8(home.body).expect("the page is UTF-8");
+    let written = page
+        .split("http-equiv=\"Content-Security-Policy\" content=\"")
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("a policy in the page");
+    // a page cannot say who may frame it; only the header can
+    assert_eq!(format!("{written}; frame-ancestors 'none'"), sent);
+    assert!(sent.contains("font-src 'self'"), "{sent}");
+}
+
 #[test]
 fn it_serves_every_web_file_with_the_policy() {
     let server = start();
@@ -105,26 +141,22 @@ fn it_serves_every_web_file_with_the_policy() {
 
     // every file in web/ (the WebAssembly is built separately and is not compiled in) is served as it is on disk
     let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
-    let mut served = 0;
-    for entry in std::fs::read_dir(&web).expect("web/") {
-        let path = entry.expect("an entry").path();
-        let name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .expect("a name")
-            .to_string();
-        if !path.is_file() || name.ends_with(".wasm") || name.starts_with('.') {
-            continue;
-        }
+    let mut files = Vec::new();
+    collect(&web, "", &mut files);
+    let served = files.len();
+    for name in &files {
         let r = get(server.port, &format!("/{name}"), &host);
         assert_eq!(r.status, 200, "{name} is not compiled into the server");
         assert_eq!(
             r.body,
-            std::fs::read(&path).expect("the file"),
+            std::fs::read(web.join(name)).expect("the file"),
             "{name} differs from web/"
         );
-        served += 1;
     }
+    assert!(
+        files.iter().any(|f| f.starts_with("fonts/")),
+        "the walk goes into folders: {files:?}"
+    );
     assert!(served >= 10, "only {served} files found in web/");
     for name in [
         "pll.json",
