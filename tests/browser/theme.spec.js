@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const look = (page) => page.evaluate(() => ({
   ground: getComputedStyle(document.body).backgroundColor,
-  cube: window.CubeologyApp.view.body,
+  cube: window.CubeologyApp.view.theme.body,
 }));
 
 test('the theme switch changes the page and the cube', async ({ page }) => {

@@ -73,17 +73,12 @@
   function engineReady() { return B.state.mode === 'wasm' || B.state.mode === 'api'; }
 
   /* ===================== the cube ===================== */
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var view = new V.CubeView($('cube-canvas'), { onMoveDone: moveDone, onIdle: idle });
-  view.reduced = reducedMotion;
   var net = new V.Net($('net'), { size: 20 });
   var undoStack = [];        /* the person's own moves, for Undo */
   var turnsMade = 0;
   var timer = { armed: false, start: 0, stop: 0, tick: null };
 
-  function bodyColor() { view.body = window.Theme.color('--cube-body'); }
-  bodyColor();
-  document.addEventListener('cubeology:theme', function () { bodyColor(); view.draw(); });
 
   function setStatus(text) { $('status').textContent = text || ''; }
 
@@ -247,7 +242,6 @@
   $('btn-view').addEventListener('click', function () { view.resetView(); });
   $('speed').addEventListener('change', function () { view.speed = Number($('speed').value); });
   $('speed').appendChild(h('option', { value: '0', text: 'Instant' }));
-  if (reducedMotion) { $('speed').value = '0'; view.speed = 0; }
 
   /* sound: a short tick per turn, off until asked for */
   var sound = {
@@ -326,7 +320,7 @@
     clear(why);
     if (step && step.why) why.appendChild(h('p', { text: step.why }));
     var active = $('solution-steps').querySelector('.step.active');
-    if (active && active.scrollIntoView && !reducedMotion) active.scrollIntoView({ block: 'nearest' });
+    if (active && active.scrollIntoView && !window.Motion.reduced()) active.scrollIntoView({ block: 'nearest' });
   }
   function stepForward() {
     if (!sol || sol.pos >= sol.moves.length) { stopPlaying(); return; }

@@ -21,16 +21,10 @@
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var M = window.Motion;
   var size = 2, undoList = [], turns = 0, player = null, playing = false;
   var view = new BV.NView($('big-canvas'), size, { onMoveDone: moveDone, onIdle: idle });
-  view.reduced = reduced;
-  function bodyColor() { view.body = window.Theme.color('--cube-body'); }
-  bodyColor();
-  document.addEventListener('cubeology:theme', function () { bodyColor(); view.draw(); });
-  /* turn speed: Instant when the system asks for reduced motion, as on the 3x3 */
-  if (reduced) $('big-speed').value = '0';
-  function syncSpeed() { var v = Number($('big-speed').value); view.speed = v; view.reduced = v === 0; }
+  function syncSpeed() { view.speed = Number($('big-speed').value); }
   $('big-speed').addEventListener('change', syncSpeed);
   syncSpeed();
 
@@ -174,7 +168,7 @@
   function showCase(alg, label) {
     var r = view.cube.tryParse(alg);
     if (r.error) return;
-    view.flush(); view.queue.length = 0;
+    view.flush();
     view.setState(view.cube.after(X.inverse(r.moves)));
     undoList = []; turns = 0; $('big-count').textContent = '0';
     player = { moves: r.moves, pos: 0, label: label, alg: alg };
@@ -187,7 +181,7 @@
     setStatus('Set up: ' + label + '. Press Play or Next.');
     idle();
     $('big-canvas').focus();
-    if ($('big-canvas').scrollIntoView && !reduced) $('big-canvas').scrollIntoView({ block: 'nearest' });
+    if ($('big-canvas').scrollIntoView && !M.reduced()) $('big-canvas').scrollIntoView({ block: 'nearest' });
   }
   function paintPlayer() {
     if (!player) return;
