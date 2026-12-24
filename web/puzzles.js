@@ -55,7 +55,7 @@
     else what = 'the ' + names[base] + ' face';
     var how = suffix === "'" ? 'counterclockwise' : (suffix === '2' ? 'twice' : 'clockwise');
     var face = 'URFDLB'.indexOf(base) >= 0 ? base : 'other';
-    var btn = h('button', { 'class': 'chip pad-btn f-' + face + (wide ? ' wide' : ''), type: 'button', 'aria-label': 'Turn ' + what + ' ' + how + ' (' + move + ')', text: move });
+    var btn = h('button', { 'class': 'chip pad-btn f-' + face + (wide ? ' wide' : ''), type: 'button', 'aria-label': move + ', turn ' + what + ' ' + how, text: move });
     btn.addEventListener('click', function () { userMoves(view.cube.parse(move)); });
     container.appendChild(btn);
   }
@@ -262,7 +262,7 @@
     head.appendChild(t);
     c.appendChild(head);
     c.appendChild(APP.chips(r.alg));
-    var b = h('button', { 'class': 'show', type: 'button', text: 'Show on the ' + size + 'x' + size, 'aria-label': 'Show ' + r.label + ' on the ' + size + 'x' + size });
+    var b = h('button', { 'class': 'show', type: 'button', text: 'Show on the ' + size + 'x' + size, 'aria-label': 'Show on the ' + size + 'x' + size + ': ' + r.label });
     b.addEventListener('click', function () { showCase(r.alg, r.label); });
     c.appendChild(b);
     return c;

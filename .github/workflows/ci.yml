@@ -44,6 +44,35 @@ jobs:
           node tests/js/scene.test.js
           node tests/js/timeline.test.js
 
+  browser:
+    name: The page in a browser
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - name: Build what the tests will open
+        run: cargo build --locked -p cube-cli
+      - name: Playwright and its Chromium
+        working-directory: tests/browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Every screen, the Watch screen, accessibility, and speed
+        working-directory: tests/browser
+        run: npx playwright test --trace off
+      # when a picture differs, the old one, the new one, and the difference are here to look at
+      - name: Keep the pictures of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-results
+          path: tests/browser/test-results/
+          retention-days: 7
+
   lint:
     name: Lint, WebAssembly, and vectors
     runs-on: ubuntu-latest

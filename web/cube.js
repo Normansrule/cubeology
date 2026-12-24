@@ -296,6 +296,24 @@
   /* The upright position an algorithm solves: the solved cube with the algorithm undone. */
   function caseOf(alg) { return upright(after(inverse(typeof alg === 'string' ? parse(alg) : alg))); }
 
+  /* The stickers of every piece that no real cube has: a color twice, two opposite colors, a corner with its colors the
+     wrong way round, or two copies of one piece. A twist, a flip, or a swap uses only real pieces, so it gives none. */
+  function impossibleStickers(state) {
+    var out = [];
+    [CORNER_FACELETS, EDGE_FACELETS].forEach(function (slots) {
+      /* a piece named so that turning it in place does not change its name, but mirroring it does */
+      function name(s, slot) {
+        return slot.map(function (_, k) { return slot.map(function (_, j) { return s[slot[(j + k) % slot.length]]; }).join(''); }).sort()[0];
+      }
+      var home = solved(), real = slots.map(function (slot) { return name(home, slot); });
+      var here = slots.map(function (slot) { return name(state, slot); });
+      slots.forEach(function (slot, k) {
+        if (real.indexOf(here[k]) < 0 || here.indexOf(here[k]) !== here.lastIndexOf(here[k])) out = out.concat(slot);
+      });
+    });
+    return out;
+  }
+
   var API = {
     FACES: FACES, NORMALS: NORMALS, SOLVED: SOLVED, BASES: BASES, MAX_TURNS: MAX_TURNS, MAX_DEPTH: MAX_DEPTH, AXIS: AXIS, STICKERS: STICKERS,
     QUARTER: QUARTER, CORNER_POS: CORNER_POS, EDGE_POS: EDGE_POS, CORNER_NAMES: CORNER_NAMES, EDGE_NAMES: EDGE_NAMES,
@@ -304,7 +322,8 @@
     indexOf: indexOf, axisIndex: axisIndex, parse: parse, tryParse: tryParse, format: format, simplify: simplify,
     length: length, inverse: inverse, inverseMove: inverseMove, isFaceTurn: isFaceTurn,
     solved: solved, applyMove: applyMove, apply: apply, after: after, isSolved: isSolved, stickerPerm: stickerPerm,
-    relabel: relabel, upright: upright, orientationKey: orientationKey, ollCases: ollCases, cornerOnlyCases: cornerOnlyCases, caseOf: caseOf
+    relabel: relabel, upright: upright, orientationKey: orientationKey, ollCases: ollCases, cornerOnlyCases: cornerOnlyCases, caseOf: caseOf,
+    impossibleStickers: impossibleStickers
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.CubeEngine = API;

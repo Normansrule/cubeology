@@ -216,15 +216,22 @@
   }
 
   /* A read-only net drawn in an SVG, with optional cycle arrows. */
+  var PAD = 0.7;
+  /* An arrow has to read on all six sticker colors and on the page in both themes, and no one color does. So each is
+     drawn twice, dark and then white inside it. Corners are solid with a filled head, edges dashed with an open one. */
+  var ARROW = { casing: '#13202c', line: '#ffffff' };
   function Net(svg, opts) {
     this.svg = svg;
     this.size = (opts && opts.size) || 20;
     var s = this.size;
-    svg.setAttribute('viewBox', '0 0 ' + (12 * s) + ' ' + (9 * s));
+    var pad = Math.round(s * PAD);      /* room for an arrow that swings past the edge stickers */
+    svg.setAttribute('viewBox', [-pad, -pad, 12 * s + 2 * pad, 9 * s + 2 * pad].join(' '));
     var defs = el('defs', {}, svg);
     ['corner', 'edge', 'sticker'].forEach(function (kind) {
-      var m = el('marker', { id: svg.id + '-head-' + kind, viewBox: '0 0 10 10', refX: '8.5', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' }, defs);
-      el('path', { d: 'M0,0 L10,5 L0,10 z', 'class': 'arrowhead arrowhead-' + kind }, m);
+      var m = el('marker', { id: svg.id + '-head-' + kind, viewBox: '-1.5 -1.5 13 13', refX: '7', refY: '5', markerUnits: 'userSpaceOnUse', markerWidth: String(s * (kind === 'sticker' ? 0.42 : 0.62)), markerHeight: String(s * (kind === 'sticker' ? 0.42 : 0.62)), orient: 'auto-start-reverse' }, defs);
+      el('path', kind === 'edge' ? { d: 'M2,1.5 L8,5 L2,8.5', fill: 'none', stroke: ARROW.casing, 'stroke-width': 4.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } :
+        { d: 'M1.5,1 L9,5 L1.5,9 z', fill: ARROW.line, stroke: ARROW.casing, 'stroke-width': 1.7, 'stroke-linejoin': 'round' }, m);
+      if (kind === 'edge') el('path', { d: 'M2,1.5 L8,5 L2,8.5', fill: 'none', stroke: ARROW.line, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
     });
     this.rects = [];
     for (var i = 0; i < 54; i++) {
@@ -241,11 +248,20 @@
   Net.prototype.showCycles = function (cycles) {
     var g = this.arrows, self = this;
     while (g.firstChild) g.removeChild(g.firstChild);
+    function twice(name, shape, cls, head, thin) {
+      var under = el(name, shape, g), over = el(name, shape, g);
+      under.setAttribute('class', cls + ' casing');
+      over.setAttribute('class', cls);
+      if (head) over.setAttribute('marker-end', head);
+      [[under, ARROW.casing, thin ? 3 : 4.6], [over, ARROW.line, thin ? 1.1 : 2]].forEach(function (d) {
+        d[0].setAttribute('fill', 'none'); d[0].setAttribute('stroke', d[1]); d[0].setAttribute('stroke-width', d[2]);
+      });
+    }
     cycles.forEach(function (cyc) {
-      var st = cyc.stickers;
+      var st = cyc.stickers, thin = cyc.kind === 'sticker';
       if (st.length < 2) {
         var p0 = self.center(st[0]);
-        el('circle', { cx: p0[0], cy: p0[1], r: self.size * 0.32, 'class': 'cycle-ring cycle-' + cyc.kind }, g);
+        twice('circle', { cx: p0[0], cy: p0[1], r: self.size * 0.3 }, 'cycle-ring cycle-' + cyc.kind, null, thin);
         return;
       }
       for (var k = 0; k < st.length; k++) {
@@ -256,10 +272,9 @@
         var shorten = self.size * 0.28;
         var ex = q[0] - (q[0] - cx) / Math.hypot(q[0] - cx, q[1] - cy2) * shorten;
         var ey = q[1] - (q[1] - cy2) / Math.hypot(q[0] - cx, q[1] - cy2) * shorten;
-        el('path', {
-          d: 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy2.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1),
-          'class': 'cycle-arrow cycle-' + cyc.kind, 'marker-end': 'url(#' + self.svg.id + '-head-' + cyc.kind + ')'
-        }, g);
+        twice('path', {
+          d: 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy2.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1)
+        }, 'cycle-arrow cycle-' + cyc.kind, 'url(#' + self.svg.id + '-head-' + cyc.kind + ')', thin);
       }
     });
   };
@@ -294,7 +309,7 @@
   }
 
   root.CubeViews = {
-    SCHEME: SCHEME, FACE_NAMES: FACE_NAMES, colorOf: colorOf, TurnView: TurnView, CubeView: CubeView, Net: Net, netCell: netCell,
+    SCHEME: SCHEME, FACE_NAMES: FACE_NAMES, colorOf: colorOf, TurnView: TurnView, CubeView: CubeView, Net: Net, ARROW: ARROW, netCell: netCell,
     diagram: diagram, caseState: caseState, svgEl: el
   };
 })(this);

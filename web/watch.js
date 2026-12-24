@@ -16,7 +16,7 @@
   var PAUSE = { slow: 3200, normal: 1700, fast: 220 };
   var IDLE_HEAD = $('watch-head').textContent, IDLE_SAY = $('watch-say').textContent;
 
-  var view = new V.CubeView($('watch-canvas'), { zoom: 1.28 });
+  var view = new V.CubeView($('watch-canvas'), { zoom: 1.38 });
   var now = null;        /* what is being watched: {timeline, player, strip, scramble, method, random, title} */
   var asked = 0;         /* each press gets a number, so an answer that comes late to an older press is dropped */
   var captioned = null;  /* the caption on screen, so it is written once per step and not once per frame */

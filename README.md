@@ -1,7 +1,7 @@
 # Cubeology
 
-Cubeology is a free, open-source workbench for the 3x3 puzzle cube, with the 2x2, 4x4, and 5x5 alongside it. Turn a 3D
-cube with buttons, keys, or notation; scramble it and watch it solved step by step; paint in the cube in your hands and
+Cubeology is a free, open-source workbench for the 3x3 puzzle cube, with the 2x2, 4x4, and 5x5 alongside it. Watch the computer
+scramble a cube and solve it, one explained step at a time; turn a 3D cube with buttons, keys, or notation; paint in the cube in your hands and
 find out whether it can be solved; learn the algorithms and the methods that use them, blindfolded solving included; and
 see the permutations that make it all work.
 
@@ -16,6 +16,11 @@ every number it shows is checked by its own code first.
 
 ## What it does
 
+- **Watch.** The home screen. Press once and the computer scrambles a cube and solves it: layer by layer, the speedcuber
+  way (CFOP: cross, first two layers, orientation, permutation), or by the shortest solution it can find. Each step
+  lights up the piece it is about and says why its moves work. Every move is a tile on a strip you can drag to any
+  moment; play, pause, step, and change the speed with buttons or keys; and take the same scramble over yourself.
+- **Train.** The trainer's algorithms, each set up on the cube to play, and the way to a timed cube.
 - **The cube.** A 3D cube you can drag around and turn with the move buttons, the keyboard (U R F D L B, with Shift
   for the other direction; M E S for slices; X Y Z to turn the whole cube), or typed notation, including repeats
   `(R U)3`, commutators `[R, U]`, and conjugates `[F: R U R']`. A timer starts with your first turn after a scramble.
@@ -42,8 +47,9 @@ every number it shows is checked by its own code first.
 - **Cheat sheets.** Printable pages made from the same checked algorithms: beginner, two-look last layer, PLL, OLL, the
   2x2, 4x4 parity, and blindfolded letters and setups.
 
-Sound is off unless you turn it on, the page follows your system's light or dark setting, and it turns instantly when
-your system asks for reduced motion.
+Sound is off unless you turn it on. The page follows your system's light or dark setting until you choose the other with
+the button at the top. When your system asks for reduced motion, one picture fades into the next instead of turning. A
+shape can be shown on each color for anyone who finds the colors hard to tell apart.
 
 ## Downloads
 
@@ -139,13 +145,13 @@ Cubeology does not take its facts on trust.
 
 CI runs the Rust and JavaScript tests on macOS, Windows, and Linux. On Linux it also runs clippy at `-D warnings`,
 builds the WebAssembly and drives it through the page's own buffer protocol, and regenerates the reference vectors and
-compares them.
+compares them. A separate job opens the page in Chromium and runs the browser tests.
 
 ## The permutations lesson
 
 `docs/lessons/permutations.md` explains why permutations matter: moves as rearrangements, cycles, order, parity,
 commutators, and counting, and where the same ideas work off the cube (shuffles, gift exchanges, schedules, check
-digits, sliding puzzles, ciphers, rankings, and permutation tests). The Permutations tab makes it interactive, and
+digits, sliding puzzles, ciphers, rankings, and permutation tests). The Permutations screen makes it interactive, and
 every number it shows comes from `cube-core`.
 
 ## Building from source
@@ -162,7 +168,22 @@ node tests/js/nxn.test.js                                    # the engine for ev
 node tests/js/cube2.test.js                                  # the 2x2 algorithms and the beginner method's claims
 node tests/js/cube4.test.js                                  # the 4x4 parity algorithms and the reduction facts
 node tests/js/bld.test.js                                    # blindfolded letters, setups, and the tracer
+node tests/js/tokens.test.js                                 # every color pair's contrast, in light and dark
+node tests/js/motion.test.js                                 # the springs
+node tests/js/scene.test.js                                  # the cube's geometry, and the steps' highlighted pieces
+node tests/js/timeline.test.js                               # play, pause, step, and scrub
 node tests/js/wasm.test.js web/cube_wasm.wasm                # the WebAssembly, the way the page calls it
+```
+
+The page is also tested in a real browser: every screen on a desk and on a phone, in light and dark, against committed
+pictures and the axe accessibility rules, and the Watch screen from the first press to the solved cube. These need
+[Playwright](https://playwright.dev/), which is used only for the tests:
+
+```
+cd tests/browser
+npm ci && npx playwright install chromium
+npx playwright test                                          # builds and serves the app by itself
+npx playwright test screens --update-snapshots               # after a change that is meant to be seen
 ```
 
 `cubeology serve` compiles the web files into the binary, and when the page finds no WebAssembly it asks the server's
@@ -174,10 +195,11 @@ own `/api/` endpoints instead, so the downloaded app solves either way. The webs
 | `crates/cube-core` | The cube: stickers, notation, pieces, solvability, the group, permutations, the two-phase solver, last-layer recognition, and the JSON API (`api`, behind the `json` feature) |
 | `crates/cube-wasm` | The core for the browser: plain `extern "C"` functions over one length-prefixed buffer protocol |
 | `crates/cube-cli` | `cubeology`: the terminal commands and `cubeology serve` |
-| `web/` | The app (also the website): `index.html`, `app.css`, `app.js`, and the engine, drawing, guide, and lesson scripts; `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes tab), and `bld.js` (blindfolded tracing) |
+| `web/` | The app (also the website): `index.html`, `tokens.css` (every color, size, and space), `app.css`, `app.js`, and the engine, guide, and lesson scripts; `scene.js`, `render.js`, `motion.js`, and `view.js` (drawing and moving the cube); `timeline.js`, `strip.js`, and `watch.js` (the Watch screen); `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes screen), and `bld.js` (blindfolded tracing) |
 | `reference/` | The Python reference and the script that writes `tests/vectors/` |
 | `tests/vectors/` | Reference answers and the sourced algorithm sets |
 | `tests/js/` | Plain Node tests, nothing to install |
+| `tests/browser/` | Playwright tests of the page, and the pictures they compare against |
 
 ## License
 

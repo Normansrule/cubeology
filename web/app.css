@@ -138,12 +138,14 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
   border-radius: 8px; font-weight: 720; font-size: 1.15rem; line-height: 1; background: var(--c-other); color: var(--c-other-ink); border: 1px solid rgba(0, 0, 0, 0.2);
 }
 .tile-move.now { outline: 3px solid var(--ink); outline-offset: 2px; }
-.watch-moves .tile-move.done { opacity: 0.42; }
 .f-U { --tile: var(--c-U); --tile-ink: var(--c-U-ink); } .f-D { --tile: var(--c-D); --tile-ink: var(--c-D-ink); }
 .f-F { --tile: var(--c-F); --tile-ink: var(--c-F-ink); } .f-B { --tile: var(--c-B); --tile-ink: var(--c-B-ink); }
 .f-R { --tile: var(--c-R); --tile-ink: var(--c-R-ink); } .f-L { --tile: var(--c-L); --tile-ink: var(--c-L-ink); }
 .f-other { --tile: var(--c-other); --tile-ink: var(--c-other-ink); }
 .tile-move { background: var(--tile); color: var(--tile-ink); }
+/* a move that is not up now: its color steps back and its letter stays readable, which plain transparency would not do */
+.watch-moves .tile-move.done, .strip-reel .tile-move:not(.now) { background: color-mix(in srgb, var(--tile) 35%, var(--stage)); color: var(--ink); border-color: transparent; }
+.watch-moves .tile-move.f-D.done, .strip-reel .tile-move.f-D:not(.now) { background: color-mix(in srgb, var(--tile) 24%, var(--stage)); }
 
 .watch-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; background: var(--panel); border-radius: var(--r-stage); padding: 1rem 1.5rem 1.1rem; margin-top: 0.6rem; }
 .watch-desk:not(.running) .watch-deck { display: none; }
@@ -182,7 +184,7 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
   .watch { height: auto; min-height: 0; display: block; }
   .watch-stage { display: block; border-radius: 0; }
   .watch-stage canvas { height: min(36vh, 74vw); border-radius: 0; }
-  .watch-caption { padding: 0.2rem 1rem 0.6rem; min-height: 13.6rem; justify-content: flex-start; overflow: visible; }
+  .watch-caption { padding: 0.2rem 1rem 0.6rem; min-height: 14.7rem; justify-content: flex-start; overflow: visible; }
   .watch-caption h2 { font-size: 1.5rem; margin-bottom: 0.4rem; }
   .watch-say { font-size: 1.03rem; line-height: 1.4; margin-bottom: 0.6rem; }
   .watch-where { margin-bottom: 0.1rem; }
@@ -199,9 +201,6 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
   .seg-tiles i { display: none; }
   .strip-film { display: block; overflow: hidden; padding: 6px 0; }
   .strip-reel { position: relative; display: flex; gap: 6px; width: max-content; transition: transform 160ms ease-out; }
-  .strip-reel .tile-move { opacity: 0.45; }
-  .strip-reel .tile-move.done { opacity: 0.45; }
-  .strip-reel .tile-move.now { opacity: 1; }
 }
 
 /* ---------- train ---------- */
@@ -269,13 +268,8 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
 .net { width: 100%; max-width: 420px; height: auto; display: block; }
 .net-sticker { stroke: var(--cube-body); stroke-width: 1; }
 .net-figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
-.cycle-arrow { fill: none; stroke-width: 2.4; stroke-linecap: round; }
-.cycle-corner { stroke: var(--ink); }
-.cycle-edge { stroke: #7a2fb8; stroke-dasharray: 5 3; }
-.cycle-sticker { stroke: var(--ink); stroke-width: 1.4; opacity: 0.75; }
-.cycle-ring { fill: none; stroke-width: 2.4; }
-.arrowhead-corner, .arrowhead-sticker { fill: var(--ink); }
-.arrowhead-edge { fill: #7a2fb8; }
+.cycle-arrow { stroke-linecap: round; }
+.cycle-edge.cycle-arrow:not(.casing) { stroke-dasharray: 5 4; }
 
 /* ---------- enter your cube ---------- */
 .enter { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 1.5rem; align-items: start; }
@@ -301,6 +295,8 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
   max-width: 100%;
 }
 .sticker { min-height: 0; padding: 0; border-radius: 6px; border: 2px solid var(--cube-body); }
+/* a ring in two tones, so it shows on every color */
+.sticker.wrong { box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 6px var(--cube-body); outline: 3px solid var(--bad); outline-offset: 0; }
 .sticker.center { box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.18); cursor: not-allowed; }
 .enter-side { display: flex; flex-direction: column; gap: 1rem; }
 .verdict:empty { display: none; }

@@ -246,6 +246,24 @@ test("the staged solver's last-layer algorithms are the trainer's, or their inve
   assert.ok(trainer.includes("U R U' R' U' F' U F") && trainer.includes("U' L' U L U F U' F'"), 'the second-layer inserts');
 });
 
+test('only pieces that cannot exist are called impossible', () => {
+  const rnd = lcg(11);
+  for (let i = 0; i < 40; i++) {
+    const alg = randomScramble(rnd, 25);
+    assert.deepEqual(C.impossibleStickers(C.after(C.parse(alg))), [], alg);
+  }
+  const at = (piece) => piece.slice().sort((a, b) => a - b);
+  const [c, d] = C.CORNER_FACELETS, [e] = C.EDGE_FACELETS;
+  const twisted = C.solved(); [twisted[c[0]], twisted[c[1]], twisted[c[2]]] = [twisted[c[1]], twisted[c[2]], twisted[c[0]]];
+  assert.deepEqual(C.impossibleStickers(twisted), [], 'a twisted corner is a real piece');
+  const mirrored = C.solved(); [mirrored[c[0]], mirrored[c[1]]] = [mirrored[c[1]], mirrored[c[0]]];
+  assert.deepEqual(at(C.impossibleStickers(mirrored)), at(c), 'a mirrored corner is not');
+  const same = C.solved(); same[e[1]] = same[e[0]];
+  assert.deepEqual(at(C.impossibleStickers(same)), at(e), 'an edge with one color twice is not');
+  const copied = C.solved(); d.forEach((x, k) => { copied[x] = copied[c[k]]; });
+  assert.deepEqual(at(C.impossibleStickers(copied)), at(c.concat(d)), 'neither of two copies can be trusted');
+});
+
 test('every algorithm a method guide shows resolves to a checked entry in the vectors', () => {
   const vectors = { pll: vec('pll.json'), oll: vec('oll.json'), trainer: vec('trainer-algs.json'), blind: vec('blind.json') };
   let n = 0;
