@@ -37,6 +37,11 @@ jobs:
           node tests/js/cube2.test.js
           node tests/js/cube4.test.js
           node tests/js/bld.test.js
+      - name: The design tokens' contrast, the springs, and the cube's geometry
+        run: |
+          node tests/js/tokens.test.js
+          node tests/js/motion.test.js
+          node tests/js/scene.test.js
 
   lint:
     name: Lint, WebAssembly, and vectors
