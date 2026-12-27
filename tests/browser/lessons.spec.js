@@ -18,7 +18,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
           for (let k = 0; k < l.segments.length; k++) {
             await step(page, k);
             await page.waitForTimeout(500);      /* past the longest fade */
-            if (process.platform === 'linux') await expect(page).toHaveScreenshot(['lessons', [l.id, k + 1, size, colorScheme].join('-') + '.png'], { maxDiffPixelRatio: 0.003 });      /* small enough to catch the wrong piece lit */
+            /* the wrong piece lit is too small a change for a picture to catch */
+            const { lit, want } = await page.evaluate(() => { const E = window.Explainer, p = E.timeline.segmentAt(E.player.pos).pieces; return { lit: E.view.dim > 0 ? E.view.lit : null, want: p }; });
+            expect(lit).toEqual(want);
+            if (process.platform === 'linux') await expect.soft(page).toHaveScreenshot(['lessons', [l.id, k + 1, size, colorScheme].join('-') + '.png']);
             if (k > 0 && k < l.segments.length - 1) continue;
             const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
             expect(violations.map((v) => v.id + ' at ' + v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);

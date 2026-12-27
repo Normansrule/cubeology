@@ -133,15 +133,25 @@
     moves.forEach(function (m) { self.queue.push({ move: m, tag: tag }); });
     if (!this.anim) this.next();
   };
-  TurnView.prototype.next = function () {
+  /* since: when the turn before this one should have ended. A hurried run (tag.ms) keeps to its time on a slow computer
+     by not drawing the turns there was no frame for. */
+  TurnView.prototype.next = function (since) {
+    var skipped = false;
     for (;;) {
       var item = this.queue.shift();
-      if (!item) { this.anim = null; this.onIdle(); return; }
+      if (!item) { this.anim = null; if (skipped) this.draw(); this.onIdle(); return; }
       var m = item.move, fast = item.tag && item.tag.fast, base = fast ? Math.min(this.speed, item.tag.ms || FAST) : this.speed;
       /* with less motion, a turn fades from before to after instead of sweeping round; a fast scramble just happens */
       var calm = M.reduced(), dur = calm && fast ? 0 : base * (m.turns === 2 ? 1.45 : 1);
+      var now = performance.now(), hurry = since && item.tag && item.tag.ms && dur > 0, t0 = hurry ? since : now;
+      if (hurry && t0 + dur <= now) {
+        since = t0 + dur; skipped = true;
+        this.state = this.game.applyMove(this.state, m);
+        this.onMoveDone(m, item.tag);
+        continue;
+      }
       if (dur > 0) {
-        this.anim = { move: m, tag: item.tag, t0: performance.now(), dur: dur, p: 0, calm: calm };
+        this.anim = { move: m, tag: item.tag, t0: t0, dur: dur, p: 0, calm: calm };
         this.wake();
         return;
       }
@@ -181,7 +191,7 @@
     }
     if (this.fading && now - this.fading.t0 >= this.fading.dur) this.fading = null;
     this.draw(now);
-    if (done) { this.onMoveDone(done.move, done.tag); if (!this.anim) this.next(); }
+    if (done) { this.onMoveDone(done.move, done.tag); if (!this.anim) this.next(done.t0 + done.dur); }
     if (this.anim || this.camera || this.lighting || this.fading) this.wake();
   };
 

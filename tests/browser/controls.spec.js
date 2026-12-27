@@ -58,6 +58,17 @@ test('the same keys play a solution on the cube you turn', async ({ page }) => {
   await page.waitForFunction(() => window.CubeEngine.isSolved(window.CubeologyApp.view.state), null, { timeout: 6000 });
 });
 
+test('the end of a long solution comes quickly on a slow computer too', async ({ page }) => {
+  await page.goto('/#cube');
+  await page.evaluate(() => window.CubeologyApp.view.setState(window.CubeEngine.after("R U F' L D2 B")));
+  await page.click('#btn-solve-lbl');
+  await page.locator('#solution-title').click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.keyboard.press('End');
+  await page.waitForFunction(() => window.CubeEngine.isSolved(window.CubeologyApp.view.state), null, { timeout: 4000 });
+});
+
 test('keys are ignored while typing or choosing', async ({ page }) => {
   await PLAYERS.watch(page);
   await page.focus('#watch-speed');
