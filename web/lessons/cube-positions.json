@@ -1,0 +1,30 @@
+{
+  "id": "cube-positions",
+  "title": "How many positions does the cube have?",
+  "about": "Corners, then edges, then the rule that ties them together. The answer has twenty digits.",
+  "derive": "cube-positions",
+  "cover": { "moves": "R U F2 L' D B" },
+  "symbols": {
+    "c": { "name": "ways for the corners", "color": 1 },
+    "q": { "name": "places for the edges", "color": 2 },
+    "f": { "name": "flips of the edges", "color": 3 },
+    "e": { "name": "ways for the edges", "color": 4 }
+  },
+  "segments": [
+    { "id": "corners", "stage": "Corners", "caption": "Start with the corners",
+      "why": "Eight corners can be arranged in 8! ways, and seven of them can be twisted freely. The lesson on the corners shows where both numbers come from.",
+      "line": "corners", "tex": "\\sym{c}{C} = 8! \\times 3^7 = {{corners}}", "pieces": "corners" },
+    { "id": "places", "stage": "Edge places", "caption": "Twelve edges, twelve places",
+      "why": "The edges are the pieces with two stickers. The first has twelve places to go, the next eleven, and so on down to one.",
+      "line": "places", "tex": "\\sym{q}{12!} = {{places}}", "pieces": "edges" },
+    { "id": "flips", "stage": "Edge flips", "caption": "The last edge cannot choose its flip",
+      "why": "An edge fits its place in two ways. Every turn flips an even number of edges, so choosing eleven of them settles the twelfth. The cube here has one edge flipped by hand, and no turns can put it right.",
+      "line": "flips", "tex": "\\sym{f}{2^{11}} = {{flips}}", "broken": "flip" },
+    { "id": "edges", "stage": "Edges", "caption": "Places times flips",
+      "why": "Any arrangement of the edges can go with any allowed set of flips, so the two counts multiply.",
+      "line": "edges", "tex": "\\sym{e}{E} = \\sym{q}{12!} \\times \\sym{f}{2^{11}} = {{edges}}", "pieces": "edges" },
+    { "id": "total", "stage": "Together", "caption": "Half of the pairings can never happen",
+      "why": "A quarter turn moves four corners round and four edges round, and each of those loops is three swaps. So the corners and the edges always change between even and odd together. Half of the pairings would need one to be odd while the other is even, like the cube here with two edges swapped. Those are out of reach.",
+      "line": "total", "tex": "\\frac{\\sym{c}{C} \\times \\sym{e}{E}}{2} = {{total}}", "broken": "swap" }
+  ]
+}

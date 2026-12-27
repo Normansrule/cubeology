@@ -15,13 +15,14 @@
   }
   function faceClass(move) { return 'f-' + (FACES.indexOf(move.base) >= 0 ? move.base : 'other'); }
 
-  /* Fills `place` with the strip of a timeline, driving a player. {update(), dispose()} */
-  function mount(place, timeline, player) {
+  /* Fills `place` with the strip of a timeline, driving a player. {update(), dispose()}
+     opts: label, and describe(pos), what a screen reader hears at a position */
+  function mount(place, timeline, player, opts) {
     place.textContent = '';
     var host = el('div', 'strip', place);       /* a new one each time, so nothing listens for a solve that is gone */
     host.setAttribute('role', 'slider');
     host.setAttribute('tabindex', '0');
-    host.setAttribute('aria-label', 'Moves');
+    host.setAttribute('aria-label', opts && opts.label || 'Moves');
     host.setAttribute('aria-valuemin', '0');
     host.setAttribute('aria-valuemax', String(timeline.length));
 
@@ -29,7 +30,7 @@
     var moves = 0, tiles = [], cards = [], groups = [];
     var map = el('div', 'strip-map', host), film = el('div', 'strip-film', host), reel = el('div', 'strip-reel', film);
     timeline.beats.forEach(function (beat, k) {
-      if (!beat.move) { tiles.push(null); cards.push(null); return; }
+      if (!beat.move && !beat.segment.tile) { tiles.push(null); cards.push(null); return; }
       var g = groups[groups.length - 1];
       if (!g || g.stage !== beat.segment.stage) {
         g = { stage: beat.segment.stage, from: k, count: 0, box: el('div', 'seg', map) };
@@ -39,6 +40,8 @@
       }
       g.count++;
       if (beat.segment.kind === 'solve') moves++;
+      /* a step to read and not to turn is a hollow tile */
+      if (!beat.move) { tiles.push(el('i', 'line', g.row)); cards.push(null); return; }
       tiles.push(el('i', faceClass(beat.move), g.row));
       var card = el('span', 'tile-move ' + faceClass(beat.move), reel);
       card.textContent = String(beat.move);
@@ -57,6 +60,7 @@
     }
     function describe(pos) {
       var last = timeline.length;
+      if (opts && opts.describe) return opts.describe(pos);
       if (pos >= last) return 'Solved, after move ' + moves + ' of ' + moves;
       var beat = timeline.beats[pos], s = beat.segment;
       if (s.kind === 'scramble') return 'Scramble, turn ' + (pos - timeline.startOf(s) + 1) + ' of ' + s.moves.length + ', ' + beat.move;
@@ -119,9 +123,10 @@
 
     function key(e) {
       var act = {
-        ArrowRight: player.next, ArrowUp: player.next, ArrowLeft: player.back, ArrowDown: player.back,
+        ArrowRight: e.shiftKey ? player.nextStep : player.next, ArrowUp: player.next,
+        ArrowLeft: e.shiftKey ? player.prevStep : player.back, ArrowDown: player.back,
         PageUp: player.nextStep, PageDown: player.prevStep,
-        Home: function () { player.seek(0); }, End: function () { player.seek(timeline.length); }
+        Home: player.start, End: player.end
       }[e.key];
       if (!act || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault(); e.stopPropagation();

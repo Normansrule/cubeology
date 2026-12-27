@@ -133,15 +133,25 @@
     moves.forEach(function (m) { self.queue.push({ move: m, tag: tag }); });
     if (!this.anim) this.next();
   };
-  TurnView.prototype.next = function () {
+  /* since: when the turn before this one should have ended. A hurried run (tag.ms) keeps to its time on a slow computer
+     by not drawing the turns there was no frame for. */
+  TurnView.prototype.next = function (since) {
+    var skipped = false;
     for (;;) {
       var item = this.queue.shift();
-      if (!item) { this.anim = null; this.onIdle(); return; }
-      var m = item.move, fast = item.tag && item.tag.fast, base = fast ? Math.min(this.speed, FAST) : this.speed;
+      if (!item) { this.anim = null; if (skipped) this.draw(); this.onIdle(); return; }
+      var m = item.move, fast = item.tag && item.tag.fast, base = fast ? Math.min(this.speed, item.tag.ms || FAST) : this.speed;
       /* with less motion, a turn fades from before to after instead of sweeping round; a fast scramble just happens */
       var calm = M.reduced(), dur = calm && fast ? 0 : base * (m.turns === 2 ? 1.45 : 1);
+      var now = performance.now(), hurry = since && item.tag && item.tag.ms && dur > 0, t0 = hurry ? since : now;
+      if (hurry && t0 + dur <= now) {
+        since = t0 + dur; skipped = true;
+        this.state = this.game.applyMove(this.state, m);
+        this.onMoveDone(m, item.tag);
+        continue;
+      }
       if (dur > 0) {
-        this.anim = { move: m, tag: item.tag, t0: performance.now(), dur: dur, p: 0, calm: calm };
+        this.anim = { move: m, tag: item.tag, t0: t0, dur: dur, p: 0, calm: calm };
         this.wake();
         return;
       }
@@ -181,7 +191,7 @@
     }
     if (this.fading && now - this.fading.t0 >= this.fading.dur) this.fading = null;
     this.draw(now);
-    if (done) { this.onMoveDone(done.move, done.tag); if (!this.anim) this.next(); }
+    if (done) { this.onMoveDone(done.move, done.tag); if (!this.anim) this.next(done.t0 + done.dur); }
     if (this.anim || this.camera || this.lighting || this.fading) this.wake();
   };
 
@@ -238,15 +248,35 @@
       var c = netCell(i);
       this.rects.push(el('rect', { x: c[0] * s + 1, y: c[1] * s + 1, width: s - 2, height: s - 2, rx: s * 0.14, 'class': 'net-sticker' }, svg));
     }
+    /* with letters each sticker says its face, so the net reads without color */
+    this.letters = opts && opts.letters ? this.rects.map(function (_, i) {
+      var c = netCell(i);
+      return el('text', { x: c[0] * s + s / 2, y: c[1] * s + s / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': s * 0.62, 'class': 'net-letter' }, svg);
+    }) : null;
     this.arrows = el('g', { 'class': 'net-arrows' }, svg);
+    this.pointer = el('g', { 'class': 'net-arrows' }, svg);
   }
+  /* ring these stickers and let the rest step back; null for none */
+  Net.prototype.light = function (stickers) {
+    this.svg.classList.toggle('lighting', !!stickers);
+    this.rects.forEach(function (r, i) { r.classList.toggle('lit', !!stickers && stickers.indexOf(i) >= 0); });
+  };
   Net.prototype.update = function (state) {
-    for (var i = 0; i < 54; i++) this.rects[i].setAttribute('fill', colorOf(state[i]));
+    for (var i = 0; i < 54; i++) {
+      this.rects[i].setAttribute('fill', colorOf(state[i]));
+      if (this.letters) { this.letters[i].textContent = state[i]; this.letters[i].setAttribute('class', 'net-letter ink-' + state[i]); }
+    }
   };
   Net.prototype.center = function (i) { var c = netCell(i), s = this.size; return [c[0] * s + s / 2, c[1] * s + s / 2]; };
   /* cycles: [{stickers: [i, j, ...], kind: 'corner'|'edge'|'sticker'}] */
-  Net.prototype.showCycles = function (cycles) {
-    var g = this.arrows, self = this;
+  Net.prototype.showCycles = function (cycles) { this.pointAt(null); this.drawCycles(this.arrows, cycles); };
+  /* one hop of one cycle over the rest, which step back: hop k goes from sticker k of the cycle to the next */
+  Net.prototype.pointAt = function (cycle, k) {
+    this.arrows.classList.toggle('back', !!cycle);
+    this.drawCycles(this.pointer, cycle ? [cycle] : [], k);
+  };
+  Net.prototype.drawCycles = function (g, cycles, hop) {
+    var self = this;
     while (g.firstChild) g.removeChild(g.firstChild);
     function twice(name, shape, cls, head, thin) {
       var under = el(name, shape, g), over = el(name, shape, g);
@@ -265,6 +295,7 @@
         return;
       }
       for (var k = 0; k < st.length; k++) {
+        if (hop !== undefined && k !== hop) continue;
         var p = self.center(st[k]), q = self.center(st[(k + 1) % st.length]);
         var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
         var bend = Math.min(0.35 * len, self.size * 1.2);

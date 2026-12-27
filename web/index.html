@@ -35,7 +35,7 @@
   <button id="btn-theme" type="button">Dark</button>
 </header>
 <nav class="pages" aria-label="In this section">
-  <div data-area="learn" hidden><a href="#methods">Methods</a><a href="#perm">Permutations</a></div>
+  <div data-area="learn" hidden><a href="#methods">Methods</a><a href="#lessons">Lessons</a><a href="#perm">Permutations</a></div>
   <div data-area="library" hidden><a href="#algs">Algorithms</a><a href="#sizes">Other sizes</a><a href="#sheets">Cheat sheets</a></div>
   <div data-area="yours" hidden><a href="#cube">Turn a cube</a><a href="#enter">Enter your cube</a></div>
 </nav>
@@ -64,6 +64,7 @@
             <button id="btn-watch-try" type="button">Try it yourself</button>
           </div>
           <div id="watch-moves" class="watch-moves" aria-hidden="true"></div>
+          <p id="watch-move" class="watch-move"></p>
           <details id="watch-more" class="watch-more" hidden>
             <summary>More about this step</summary>
             <p id="watch-why"></p>
@@ -78,6 +79,7 @@
             <button id="watch-play" class="primary" type="button">Play</button>
             <button id="watch-next" type="button" aria-label="Next move">Next</button>
             <span id="watch-count" class="watch-count"></span>
+            <button class="btn-keys" type="button" aria-label="Keys you can use">?</button>
           </div>
         </div>
         <div class="watch-options">
@@ -135,7 +137,7 @@
             <input id="notation" name="notation" spellcheck="false" placeholder="R U R' U'   or   [R, U]   or   (R U)6" aria-describedby="notation-help notation-error">
             <button type="submit">Do these moves</button>
           </div>
-          <p class="hint" id="notation-help">Keys: U R F D L B turn a face, with Shift the other way; M E S slices; X Y Z turn the whole cube. Backspace undoes, space plays the next solution step.</p>
+          <p class="hint" id="notation-help">Keys: U R F D L B turn a face, with Shift the other way; M E S slices; X Y Z turn the whole cube. Backspace undoes. While a solution is open, space plays and pauses it and the left and right arrows step; press ? for every key.</p>
           <p class="error" id="notation-error" role="alert"></p>
         </form>
       </div>
@@ -314,6 +316,46 @@
     <div id="lesson" class="lesson"></div>
   </section>
 
+  <!-- ===================== lessons ===================== -->
+  <section class="panel" id="panel-lessons" hidden>
+    <div id="lessons-home">
+      <h1>Lessons</h1>
+      <p class="lede">Each lesson works out one fact about the cube, a line at a time. Your own device computes every number while you watch, twice, by two different routes, and a line gets its tick only when both agree.</p>
+      <ol id="lesson-list" class="lesson-list"></ol>
+      <h2>Experiments to try yourself</h2>
+      <p class="lede">These are on the permutations page. Each one takes something you type, or a button you press, and shows what the math does with it.</p>
+      <ul id="lesson-sections" class="lesson-sections"></ul>
+    </div>
+    <article id="explain" class="explain" hidden aria-labelledby="explain-title">
+      <header class="explain-top">
+        <a href="#lessons">All lessons</a>
+        <h1 id="explain-title" tabindex="-1"></h1>
+        <button id="explain-print" type="button">Print</button>
+      </header>
+      <p id="explain-live" class="visually-hidden" aria-live="polite"></p>
+      <div class="explain-stage">
+        <canvas id="explain-canvas" tabindex="0" role="img" aria-label="The cube. Drag it, or focus it and use the arrow keys, to look around it."></canvas>
+        <p id="explain-cube" class="explain-cube"></p>
+      </div>
+      <div id="explain-paper" class="explain-paper" tabindex="0" role="region" aria-label="The lesson so far">
+        <p id="explain-trouble" class="notice" hidden></p>
+        <ol id="explain-lines" class="explain-lines"></ol>
+        <div id="explain-end" hidden></div>
+      </div>
+      <div class="explain-desk">
+        <div id="explain-strip"></div>
+        <div class="watch-controls">
+          <button id="explain-back" type="button" aria-label="Back one step">Back</button>
+          <button id="explain-play" class="primary" type="button">Play</button>
+          <button id="explain-next" type="button" aria-label="Next step">Next</button>
+          <span id="explain-count" class="watch-count"></span>
+          <button class="btn-keys" type="button" aria-label="Keys you can use">?</button>
+        </div>
+      </div>
+    </article>
+    <div id="print-twin" class="print-twin"></div>
+  </section>
+
   <!-- ===================== cheat sheets ===================== -->
   <section class="panel" id="panel-sheets" hidden>
     <h1>Cheat sheets</h1>
@@ -336,6 +378,22 @@
   </section>
 </main>
 
+<dialog id="keys" class="keys" aria-labelledby="keys-title">
+  <h2 id="keys-title">Keys</h2>
+  <table>
+    <caption class="visually-hidden">Keys that work wherever something plays</caption>
+    <tbody>
+      <tr><th scope="row"><kbd>Space</kbd></th><td>Play or pause</td></tr>
+      <tr><th scope="row"><kbd>Left</kbd> <kbd>Right</kbd></th><td>Back or on by one move</td></tr>
+      <tr><th scope="row"><kbd>Shift</kbd> with <kbd>Left</kbd> or <kbd>Right</kbd></th><td>Back or on by one step</td></tr>
+      <tr><th scope="row"><kbd>Home</kbd> <kbd>End</kbd></th><td>The start, the finish</td></tr>
+      <tr><th scope="row"><kbd>?</kbd></th><td>This list</td></tr>
+    </tbody>
+  </table>
+  <p>When the cube itself has the focus, the arrow keys look around it.</p>
+  <button id="keys-close" class="primary" type="button">Close</button>
+</dialog>
+
 <footer class="foot">
   <p>Turn it, solve it, and see the math inside it.</p>
   <p>Made by Aleksander Norman. Free and open source under the MIT License: <a href="https://github.com/Normansrule/cubeology">github.com/Normansrule/cubeology</a>.</p>
@@ -354,11 +412,16 @@
 <script src="bld.js"></script>
 <script src="engine.js"></script>
 <script src="guides.js"></script>
+<script src="timeline.js"></script>
 <script src="lesson.js"></script>
+<script src="controls.js"></script>
 <script src="app.js"></script>
 <script src="puzzles.js"></script>
-<script src="timeline.js"></script>
 <script src="strip.js"></script>
+<script src="say.js"></script>
+<script src="lesson-model.js"></script>
+<script src="formula.js"></script>
+<script src="explainer.js"></script>
 <script src="watch.js"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
 const C = require(path.join(root, 'web', 'cube.js'));
+const L = require(path.join(root, 'web', 'lesson-model.js'));
 const vec = (name) => JSON.parse(fs.readFileSync(path.join(root, 'tests', 'vectors', name), 'utf8'));
 
 const file = process.argv[2];
@@ -45,10 +46,32 @@ if (!file || !fs.existsSync(file)) {
   }
 
   test('every question named in the protocol is exported', () => {
-    for (const q of ['alloc', 'free', 'warm_up', 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', 'perm']) {
+    for (const q of ['alloc', 'free', 'warm_up', 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', 'perm', 'derive']) {
       assert.equal(typeof wasm['cube_' + q], 'function', 'cube_' + q);
     }
     assert.ok(wasm.memory instanceof WebAssembly.Memory);
+  });
+
+  test('every derivation holds, and the largest number arrives whole', () => {
+    for (const kind of ['corner-positions', 'cube-positions', 'one-in-twelve', 'eighteen-turns']) {
+      const a = ask('derive', { kind });
+      assert.ok(a.ok, kind);
+      for (const l of a.lines) assert.equal(l.holds, true, kind + ', ' + l.id);
+    }
+    assert.equal(ask('derive', { kind: 'cube-positions' }).lines.at(-1).values.total, '43252003274489856000');
+  });
+
+  test('every lesson asks for lines the engine has, and shows all of them', () => {
+    for (const id of L.LIST) {
+      const lesson = JSON.parse(fs.readFileSync(path.join(root, 'web', 'lessons', id + '.json'), 'utf8'));
+      assert.deepEqual(L.check(lesson, ask('derive', { kind: lesson.derive })), [], id);
+    }
+  });
+
+  test('the cubes the lessons break by hand break the rule they say', () => {
+    const rules = ['twist', 'flip', 'swap'].map((how) => ask('check', { facelets: L.broken(C.solved(), how).join('') }));
+    assert.deepEqual(rules.map((a) => a.solvable), [false, false, false]);
+    assert.deepEqual(rules.map((a) => a.rule), ['twist', 'flip', 'parity']);
   });
 
   test('apply matches the vectors', () => {

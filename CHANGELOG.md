@@ -16,8 +16,18 @@ All notable changes to Cubeology are recorded here. Versions follow [Semantic Ve
   the whole cube and no one sticker is wrong.
 - Browser tests, accessibility checks, and picture comparisons, with their own job in continuous integration.
 
+- **Lessons**, under Learn: four facts about the cube, each worked out a line at a time beside a cube that shows it. Every
+  number is computed on your own device when the lesson opens, by the formula and again by a second route, and a line gets
+  its tick only when the two agree. Each symbol keeps one color and one underline. Every lesson prints.
+- **Watch says what each move does**, a sentence for every turn: which layer, which way, and what happens to the piece
+  the step is about.
+- **Step round the loops**: under Permutations, follow each loop of a sequence one place at a time.
+- A **?** button, and the ? key, listing the keys the screen in front of you answers to.
+- `derive`, an eighth question the solving engine answers, and `cube_derive` in the WebAssembly.
+
 ### Changed
 
+- On the cube's screen the Space bar now plays and pauses a solution; the Right arrow steps it.
 - The seven tabs are now five sections (Watch, Train, Learn, Library, Your cube). Every screen is still there, and old
   links such as `#algs` still open the same screen. The browser's Back button now goes back a screen.
 - Every cube, whatever its size, is drawn by one renderer: rounded, lit, and shadowed on the graphics chip, with a plain

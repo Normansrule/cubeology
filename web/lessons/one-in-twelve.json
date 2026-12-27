@@ -1,0 +1,29 @@
+{
+  "id": "one-in-twelve",
+  "title": "Take a cube apart, put it back at random: can it be solved?",
+  "about": "Three rules, three ways to go wrong, and the odds that you got all three right by luck.",
+  "derive": "one-in-twelve",
+  "cover": { "broken": "swap", "pieces": ["UF", "UR"] },
+  "symbols": {
+    "t": { "name": "the corner twist rule", "color": 1 },
+    "f": { "name": "the edge flip rule", "color": 2 },
+    "s": { "name": "the swap rule", "color": 3 }
+  },
+  "segments": [
+    { "id": "apart", "stage": "In pieces", "caption": "Every piece goes back somewhere, any way round",
+      "why": "A cube really does come apart. If you put the pieces back without thinking, turning may never solve it, because turning obeys three rules that your hands do not. Each rule cuts down the cubes that can be solved.",
+      "moves": "R U F D", "pieces": null },
+    { "id": "twist", "stage": "Twist", "caption": "One in three has the right corner twist",
+      "why": "Hands can twist all eight corners. Turning can only choose seven of them. So of all the ways to twist the corners, one in three can be reached. The cube here has a single corner twisted.",
+      "line": "twist", "tex": "\\frac{\\sym{t}{3^8}}{\\sym{t}{3^7}} = {{twist}}", "broken": "twist" },
+    { "id": "flip", "stage": "Flip", "caption": "One in two has the right edge flip",
+      "why": "Hands can flip all twelve edges. Turning can only choose eleven of them. So half of the ways to flip the edges can be reached. The cube here has a single edge flipped.",
+      "line": "flip", "tex": "\\frac{\\sym{f}{2^{12}}}{\\sym{f}{2^{11}}} = {{flip}}", "broken": "flip" },
+    { "id": "swap", "stage": "Swap", "caption": "One in two has the right number of swaps",
+      "why": "Turning always makes an even number of swaps in all, counting corners and edges together. Hands can swap just two pieces, as on the cube here, and that makes an odd number. So half of the arrangements can be reached.",
+      "line": "swap", "tex": "\\frac{\\sym{s}{8! \\times 12!}}{\\sym{s}{8! \\times 12! \\div 2}} = {{swap}}", "broken": "swap" },
+    { "id": "odds", "stage": "The odds", "caption": "All three at once: one in {{odds.odds}}",
+      "why": "No rule depends on the others, so the three numbers multiply. If a cube has been taken apart and put back at random, one time in {{odds.odds}} it can be solved by turning. The page Enter your cube tells you which rule yours breaks.",
+      "line": "odds", "tex": "\\sym{t}{ {{twist.twist}} } \\times \\sym{f}{ {{flip.flip}} } \\times \\sym{s}{ {{swap.swap}} } = {{odds}}", "pieces": null }
+  ]
+}

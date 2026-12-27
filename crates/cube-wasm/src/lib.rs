@@ -3,7 +3,7 @@
 //!
 //! * JavaScript asks [`cube_alloc`] for `n` bytes and writes its request there: a JSON object as UTF-8.
 //! * It calls a question (`cube_apply`, `cube_check`, `cube_solve`, `cube_scramble`, `cube_analyze`,
-//!   `cube_recognize`, or `cube_perm`) with that pointer and `n`. The question frees the request.
+//!   `cube_recognize`, `cube_perm`, or `cube_derive`) with that pointer and `n`. The question frees the request.
 //! * The question returns a pointer to its answer: four bytes of length, little-endian, then that many bytes of
 //!   UTF-8 JSON. JavaScript reads it and gives it back with [`cube_free`] (the pointer, and four plus the length).
 //!
@@ -130,6 +130,16 @@ pub unsafe extern "C" fn cube_recognize(ptr: *mut u8, len: usize) -> *mut u8 {
 #[no_mangle]
 pub unsafe extern "C" fn cube_perm(ptr: *mut u8, len: usize) -> *mut u8 {
     answer(ptr, len, "perm")
+}
+
+/// `{"kind"}`: the lines of a lesson's derivation, each worked out twice.
+///
+/// # Safety
+///
+/// `ptr` and `len` must be a block from [`cube_alloc`]; it is freed here.
+#[no_mangle]
+pub unsafe extern "C" fn cube_derive(ptr: *mut u8, len: usize) -> *mut u8 {
+    answer(ptr, len, "derive")
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ async function calm(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => window.CubeologyApp.engineReady());
   await page.evaluate(() => window.CubeologyApp.vectorsReady);
+  if (page.url().endsWith('#lessons')) await expect(page.locator('.lesson-link')).toHaveCount(4);
 }
 async function accessible(page, name) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -23,7 +24,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     test.describe(size + ', ' + colorScheme, () => {
       test.use({ viewport, colorScheme, reducedMotion: 'reduce' });
 
-      for (const name of ['watch', 'train', 'methods', 'perm', 'algs', 'sizes', 'sheets', 'cube', 'enter']) {
+      for (const name of ['watch', 'train', 'methods', 'lessons', 'perm', 'algs', 'sizes', 'sheets', 'cube', 'enter']) {
         test(name, async ({ page }) => {
           await page.goto('/#' + name);
           await calm(page);

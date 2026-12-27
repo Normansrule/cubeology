@@ -9,6 +9,7 @@ use std::sync::OnceLock;
 use serde_json::{json, Value};
 
 use crate::cubie::{CubieCube, CORNER_NAMES, EDGE_NAMES};
+use crate::derive;
 use crate::facelets::{sticker_perm, Facelets};
 use crate::group;
 use crate::lastlayer::{
@@ -20,7 +21,7 @@ use crate::solvable::{self, Rule};
 use crate::solver::{self, Options};
 
 /// The questions, by name: `/api/<name>` in `cubeology serve`, `cube_<name>` in the WebAssembly.
-pub const QUESTIONS: [&str; 7] = [
+pub const QUESTIONS: [&str; 8] = [
     "apply",
     "check",
     "solve",
@@ -28,6 +29,7 @@ pub const QUESTIONS: [&str; 7] = [
     "analyze",
     "recognize",
     "perm",
+    "derive",
 ];
 
 /// Answers one question. `input` is a JSON object as text (an empty string counts as `{}`).
@@ -48,6 +50,7 @@ pub fn call(question: &str, input: &str) -> Value {
         "analyze" => analyze(&req),
         "recognize" => recognize(&req),
         "perm" => perm_demo(&req),
+        "derive" => derivation(&req),
         other => Err(format!("there is no question called {other:?}")),
     };
     answer.unwrap_or_else(fail)
@@ -455,6 +458,16 @@ fn perm_demo(req: &Value) -> Result<Value, String> {
             "there is no demo called {other:?}; try riffle, derangements, factorial, fifteen, isbn, isbn10_check, or positions"
         )),
     }
+}
+
+/// `{"kind"}`: the lines of a derivation, each with its values, how it was checked, and whether the check agrees.
+fn derivation(req: &Value) -> Result<Value, String> {
+    let kind = text(req, "kind").unwrap_or("");
+    let lines: Vec<Value> = derive::derive(kind)?
+        .iter()
+        .map(|l| json!({ "id": l.id, "values": l.values, "holds": l.holds, "check": l.check }))
+        .collect();
+    Ok(json!({ "ok": true, "kind": kind, "lines": lines }))
 }
 
 #[cfg(test)]

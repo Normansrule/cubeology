@@ -35,8 +35,10 @@
   }
 
   /* opts: view {hold(state, move, fraction), crossfade()}, onChange(player), hold(segment) -> milliseconds to wait before
-     that segment's first move while playing, and for the tests reduced() and clock {now, ask, cancel}. */
+     that segment's first move while playing, dress(state, segment) -> the state to draw in place of the real one, and
+     for the tests reduced() and clock {now, ask, cancel}. */
   function player(timeline, opts) {
+    var dress = opts.dress || function (state) { return state; };
     var view = opts.view, reduced = opts.reduced || M.reduced, tell = opts.onChange || function () {};
     var clock = opts.clock || {
       now: function () { return performance.now(); },
@@ -58,6 +60,8 @@
       next: function () { step(1); },
       back: function () { step(-1); },
       seek: seek,
+      start: function () { seek(0); },
+      end: function () { seek(timeline.length); },
       nextStep: function () {
         var i = timeline.segments.indexOf(timeline.segmentAt(goal())) + 1;
         seek(i < timeline.segments.length ? timeline.startOf(timeline.segments[i]) : timeline.length);
@@ -74,12 +78,12 @@
     function wake() { if (frame === null && !gone) frame = clock.ask(tick); }
     function show(x) {
       var at = Math.max(0, Math.min(timeline.length, x)), k = Math.floor(at), beat = timeline.beats[k];
-      view.hold(timeline.stateAt(k), beat ? beat.move : null, beat ? at - k : 0);
+      view.hold(dress(timeline.stateAt(k), timeline.segmentAt(k)), beat ? beat.move : null, beat ? at - k : 0);
     }
     /* one beat, turned by a share of its way: the same layer even while the spring is a touch past the end */
     function showTurn(a, share) {
       var k = Math.min(a.from, a.to), beat = timeline.beats[k];
-      view.hold(timeline.stateAt(k), beat.move, beat.move ? (a.to > a.from ? share : 1 - share) : 0);
+      view.hold(dress(timeline.stateAt(k), beat.segment), beat.move, beat.move ? (a.to > a.from ? share : 1 - share) : 0);
     }
     function rest() { act = null; self.mode = 'rest'; changed(); }
     /* where we will be once whatever is moving has stopped */
@@ -96,7 +100,7 @@
       var beat = timeline.beats[Math.min(self.pos, to)], calm = reduced();
       act = { kind: 'turn', from: self.pos, to: to, t0: clock.now(), dur: pace(beat), calm: calm };
       self.mode = 'turn';
-      if (calm) { view.crossfade(); show(to); }
+      if (calm && beat.move) { view.crossfade(); show(to); }
       changed(); wake();
     }
     function advance() {
@@ -113,6 +117,8 @@
       self.playing = false; settle();
       var to = self.pos + d;
       if (to < 0 || to > timeline.length) { changed(); return; }
+      /* nothing turns on a beat with no move, so there is nothing to wait for */
+      if (!timeline.beats[Math.min(self.pos, to)].move) { self.pos = to; show(to); changed(); return; }
       turnTo(to);
     }
     /* glide to a position, turning everything on the way; asked again on the way, it bends toward the new one */
