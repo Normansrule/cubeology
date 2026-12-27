@@ -1,0 +1,33 @@
+{
+  "id": "eighteen-turns",
+  "title": "Why do some positions need at least 18 turns?",
+  "about": "No searching needed. Count the short sequences, count the positions, and compare.",
+  "derive": "eighteen-turns",
+  "cover": { "moves": "U D' R2 L2 F B'" },
+  "symbols": {
+    "a": { "name": "positions one turn away", "color": 1 },
+    "b": { "name": "positions two turns away", "color": 2 },
+    "w": { "name": "the most that 17 turns can reach", "color": 3 },
+    "p": { "name": "all the positions", "color": 4 }
+  },
+  "segments": [
+    { "id": "one", "stage": "One turn", "caption": "Six faces, three ways to turn each",
+      "why": "A turn here means a quarter turn either way or a half turn, each counted as one. So a solved cube has this many neighbors.",
+      "line": "one", "tex": "6 \\times 3 = \\sym{a}{ {{one}} }", "moves": "R R'", "pieces": null },
+    { "id": "two", "stage": "Two turns", "caption": "Two turns, without counting anything twice",
+      "why": "Turning the same face again is just one turn, so pick another face. Four of the others give 12 new turns each time. The opposite face is special: top then bottom ends the same as bottom then top, as the cube is showing. So each of the 3 pairs of opposite faces counts once, with 9 ways to turn the pair.",
+      "line": "two", "tex": "\\sym{a}{ {{one.one}} } \\times 12 + 3 \\times 9 = \\sym{b}{ {{two}} }", "moves": "U D U' D'", "pieces": null },
+    { "id": "rule", "stage": "The pattern", "caption": "Longer sequences follow one rule",
+      "why": "A sequence can end in one turn on a new axis, in 12 ways, after a sequence one shorter. Or it can end in a pair of opposite turns on a new axis, in 18 ways, after a sequence two shorter. That gives the count for three turns, and the same rule carries on from there.",
+      "line": "rule", "tex": "\\sym{b}{ {{two}} } \\times 12 + \\sym{a}{ {{one}} } \\times 18 = {{three}}", "pieces": null },
+    { "id": "seventeen", "stage": "Up to 17", "caption": "Add up every sequence of 17 turns or fewer",
+      "why": "Start with 1 for the solved cube and add each count up to 17 turns. Different sequences sometimes meet at the same position, so this is the most that could be reached. The real number is smaller.",
+      "line": "seventeen", "tex": "\\begin{aligned} & 1 + \\sym{a}{ {{one.one}} } + \\sym{b}{ {{two.two}} } + {{rule.three}} + \\cdots \\\\ & = \\sym{w}{ {{within}} } \\end{aligned}", "pieces": null },
+    { "id": "short", "stage": "Compare", "caption": "There are not enough short sequences to go round",
+      "why": "Even if every one of those sequences led somewhere new, 17 turns would reach under half of the positions: about {{share}} percent. The rest need 18 turns or more. The full answer is that 20 turns are always enough and sometimes needed. That took a large computer search, and the source is below.",
+      "line": "short", "tex": "\\begin{aligned} \\sym{w}{ {{within}} } \\\\ < \\sym{p}{ {{positions}} } \\end{aligned}", "pieces": null }
+  ],
+  "sources": [
+    { "text": "Tomas Rokicki, Herbert Kociemba, Morley Davidson, and John Dethridge, “The Diameter of the Rubik’s Cube Group Is Twenty”, published in 2014 by the Society for Industrial and Applied Mathematics. The authors’ own page has the results.", "url": "https://cube20.org/" }
+  ]
+}

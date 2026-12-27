@@ -117,6 +117,22 @@ test('with less motion nothing sweeps: every change is a fade', () => {
   r.player.play(); r.run(2000); r.player.pause(); r.run(2000); r.right();
   assert(r.player.pos > 40 && r.view.fades > 1 && r.view.shown.every(([, f]) => f === 0));
 });
+test('a step over a beat with no move happens at once, both ways', () => {
+  const t = T.build(C.solved(), [{ id: 'a', kind: 'line', moves: [] }, { id: 'b', kind: 'line', moves: C.parse('R') }, { id: 'c', kind: 'line', moves: [] }]), r = rig(t);
+  r.player.next(); assert.strictEqual(r.player.pos, 1); assert.strictEqual(r.waiting(), false); r.right();
+  r.player.next(); assert.strictEqual(r.waiting(), true, 'a move still turns'); r.run(1500);
+  r.player.next(); assert.strictEqual(r.player.pos, 3); r.right();
+  r.player.back(); assert.strictEqual(r.player.pos, 2); assert.strictEqual(r.waiting(), false); r.right();
+});
+test('dressing a step changes the picture and never the cube underneath', () => {
+  const t = T.build(C.solved(), [{ id: 'a', kind: 'line', moves: C.parse('R') }, { id: 'b', kind: 'line', moves: [], odd: true }, { id: 'c', kind: 'line', moves: C.parse('U') }]);
+  const r = rig(t, { dress: (s, seg) => (seg.odd ? s.map(() => 'U') : s) });
+  r.player.seek(1); r.run(2000); assert(r.view.state.every((x) => x === 'U'));
+  assert.notDeepStrictEqual(t.stateAt(1), r.view.state);
+  r.player.next(); r.run(1500); r.right();
+  r.player.end(); r.run(2000); r.right(); assert.deepStrictEqual(t.stateAt(3), C.after('R U'));
+  r.player.start(); r.run(2000); assert.strictEqual(r.player.pos, 0); r.right();
+});
 test('a player that was put away stays still', () => {
   const t = solve('lbl'), r = rig(t);
   r.player.play(); r.run(100); r.player.dispose(); const n = r.view.shown.length;

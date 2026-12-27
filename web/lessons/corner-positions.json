@@ -1,0 +1,28 @@
+{
+  "id": "corner-positions",
+  "title": "How many ways can the corners sit?",
+  "about": "Count the places, count the twists, and find the one twist you do not get to choose.",
+  "derive": "corner-positions",
+  "cover": { "pieces": "corners" },
+  "symbols": {
+    "p": { "name": "places for the corners", "color": 1 },
+    "t": { "name": "twists of the corners", "color": 2 }
+  },
+  "segments": [
+    { "id": "travel", "stage": "Turning", "caption": "A turn carries four corners along",
+      "why": "The cube has eight corners with three stickers each. Turn one side and four corners travel while the other four stay. So there are two things to count: where each corner sits, and which way round it is.",
+      "moves": "R R'", "pieces": "corners" },
+    { "id": "places", "stage": "Places", "caption": "Eight corners, eight places",
+      "why": "The first corner has eight places to go. That leaves seven for the next, then six, and so on down to one. Multiplying all of those is written 8! and read “eight factorial”.",
+      "line": "places", "tex": "\\sym{p}{8!} = {{places}}", "pieces": "corners" },
+    { "id": "free", "stage": "Twists", "caption": "Each corner can also be twisted",
+      "why": "A corner fits its place in three ways, because any of its three stickers can face up or down. If every corner were free, eight of them would give this many twists.",
+      "line": "free", "tex": "\\sym{t}{3^8} = {{free}}", "pieces": "corners" },
+    { "id": "allowed", "stage": "The rule", "caption": "The last corner has no choice",
+      "why": "Call a corner’s twist 0, 1, or 2. Every turn changes the total by a multiple of three, so the total stays a multiple of three. Pick seven twists freely and the eighth is settled. The cube here has one corner twisted by hand, and no turns can put it right.",
+      "line": "allowed", "tex": "\\sym{t}{3^7} = {{allowed}}", "broken": "twist" },
+    { "id": "total", "stage": "Together", "caption": "Every arrangement goes with every allowed twist",
+      "why": "Where the corners sit does not limit how they are twisted, so the two counts multiply. This is also every position of a 2x2 cube, counted once for each of the 24 ways to hold it.",
+      "line": "total", "tex": "\\sym{p}{8!} \\times \\sym{t}{3^7} = {{total}}", "pieces": "corners" }
+  ]
+}

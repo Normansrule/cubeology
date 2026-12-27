@@ -36,6 +36,7 @@ const JS: &str = "text/javascript; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
 const SVG: &str = "image/svg+xml";
 const TEXT: &str = "text/plain; charset=utf-8";
+const WOFF2: &str = "font/woff2";
 const JSON: &str = "application/json; charset=utf-8";
 
 /// A file of `web/`, served at its own path.
@@ -89,8 +90,29 @@ const ASSETS: &[Asset] = &[
     web!("timeline.js", JS),
     web!("strip.js", JS),
     web!("watch.js", JS),
+    web!("controls.js", JS),
+    web!("say.js", JS),
+    web!("lesson-model.js", JS),
+    web!("formula.js", JS),
+    web!("explainer.js", JS),
+    web!("lessons/corner-positions.json", JSON),
+    web!("lessons/cube-positions.json", JSON),
+    web!("lessons/one-in-twelve.json", JSON),
+    web!("lessons/eighteen-turns.json", JSON),
+    web!("katex/katex.min.js", JS),
+    web!("katex/katex.min.css", CSS),
+    web!("katex/LICENSE.txt", TEXT),
+    web!("katex/fonts/KaTeX_AMS-Regular.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Main-Bold.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Main-Italic.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Main-Regular.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Math-Italic.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Size1-Regular.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Size2-Regular.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Size3-Regular.woff2", WOFF2),
+    web!("katex/fonts/KaTeX_Size4-Regular.woff2", WOFF2),
     web!("icon.svg", SVG),
-    web!("fonts/atkinson-next-latin.woff2", "font/woff2"),
+    web!("fonts/atkinson-next-latin.woff2", WOFF2),
     web!("fonts/OFL.txt", TEXT),
     vector!("pll.json"),
     vector!("oll.json"),

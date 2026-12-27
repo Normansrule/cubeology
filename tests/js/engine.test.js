@@ -312,7 +312,7 @@ test('the server compiles in every web file, and the page and the server send th
   for (const f of files.filter((x) => /\.(js|html|css)$/.test(x))) {
     const text = fs.readFileSync(path.join(root, 'web', f), 'utf8');
     const urls = [...text.matchAll(/https?:\/\/[^\s"')<]+/g)].map((m) => m[0])
-      .filter((u) => !u.startsWith('https://github.com/Normansrule/cubeology') && u !== 'http://www.w3.org/2000/svg');
+      .filter((u) => !u.startsWith('https://github.com/Normansrule/cubeology') && !['http://www.w3.org/2000/svg', 'http://www.w3.org/1998/Math/MathML'].includes(u));      // the names of two formats, which nothing fetches
     assert.deepEqual(urls, [], f + ' refers to outside addresses');
   }
 });

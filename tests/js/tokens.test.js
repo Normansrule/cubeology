@@ -48,6 +48,7 @@ test('the dark theme is the same whether the system or the person chose it', () 
 test('text reads on every ground', () => check(cross(['--ink', '--quiet'], grounds), 4.5));
 test('text reads on the accent', () => check([['--accent-ink', '--accent']], 4.5));
 test('links and verdicts read as text', () => check([['--accent', '--ground'], ['--accent', '--panel'], ['--good', '--good-bg'], ['--bad', '--bad-bg'], ['--good', '--ground'], ['--good', '--stage'], ['--bad', '--ground'], ['--bad', '--panel'], ['--ink', '--good-bg'], ['--quiet', '--good-bg'], ['--ink', '--bad-bg'], ['--quiet', '--bad-bg']], 4.5));
+test('the symbols of a formula read as text', () => check(cross([1, 2, 3, 4, 5, 6].map((n) => '--sym-' + n), ['--stage', '--panel']), 4.5));
 test('letters read on every move tile', () => check(['U', 'D', 'F', 'B', 'R', 'L', 'other'].map((f) => ['--c-' + f + '-ink', '--c-' + f]), 4.5));
 test('the edge of a field, the focus ring, and the primary button can be seen', () => check(cross(['--field-edge', '--focus'], grounds).concat([['--accent', '--ground'], ['--accent', '--stage'], ['--accent', '--panel']]), 3));
 

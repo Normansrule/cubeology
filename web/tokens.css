@@ -29,6 +29,9 @@
   --c-L: #f08a1d; --c-L-ink: #1d1407;
   --c-other: #d3dce4; --c-other-ink: #13202c;
 
+  /* the symbols of a derivation; each also has its own underline (app.css), so color is not the only cue */
+  --sym-1: #174a94; --sym-2: #8a2f12; --sym-3: #0d5735; --sym-4: #6a2c88; --sym-5: #654400; --sym-6: #0a5360;
+
   /* type: six sizes; the largest is for the timer alone */
   --font: "Atkinson Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --t-small: 0.9375rem; --t-body: 1.0625rem; --t-lead: 1.25rem; --t-title: 1.625rem; --t-stage: 2.125rem; --t-clock: 5.5rem;
@@ -48,6 +51,7 @@
     --good: #86dba6; --good-bg: #14301f; --bad: #ffa79c; --bad-bg: #3a1c19;
     --cube-body: #0a0f14;
     --c-D: #e9eae4; --c-other: #3a4c5d; --c-other-ink: #edf3f8;
+    --sym-1: #a3c8ff; --sym-2: #ffb79e; --sym-3: #8fe3b1; --sym-4: #dfb9f7; --sym-5: #f1d180; --sym-6: #90dfea;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     color-scheme: dark;
   }
@@ -60,6 +64,7 @@
   --good: #86dba6; --good-bg: #14301f; --bad: #ffa79c; --bad-bg: #3a1c19;
   --cube-body: #0a0f14;
   --c-D: #e9eae4; --c-other: #3a4c5d; --c-other-ink: #edf3f8;
+  --sym-1: #a3c8ff; --sym-2: #ffb79e; --sym-3: #8fe3b1; --sym-4: #dfb9f7; --sym-5: #f1d180; --sym-6: #90dfea;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }

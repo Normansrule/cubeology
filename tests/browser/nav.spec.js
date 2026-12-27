@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 /* the seven screens of the first version, and the two new ones: where each lives now */
-const SCREENS = { watch: 'Watch', train: 'Train', methods: 'Learn', perm: 'Learn', algs: 'Library', sizes: 'Library', sheets: 'Library', cube: 'Your cube', enter: 'Your cube' };
+const SCREENS = { watch: 'Watch', train: 'Train', methods: 'Learn', lessons: 'Learn', perm: 'Learn', algs: 'Library', sizes: 'Library', sheets: 'Library', cube: 'Your cube', enter: 'Your cube' };
 
 test('every screen opens from its old address, and only that one shows', async ({ page }) => {
   for (const [name, area] of Object.entries(SCREENS)) {

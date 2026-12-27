@@ -156,6 +156,9 @@
       tiles(end ? null : seg);
     }
     if (!end) paintTiles(p.pos - t.startOf(seg));
+    /* on a phone there is room for the reason or the move, so the reason gives way once the moves begin (app.css) */
+    $('watch-desk').previousElementSibling.classList.toggle('moving', !end && seg.kind === 'solve' && (p.pos > t.startOf(seg) || p.mode === 'turn' || !seg.pieces));
+    if (p.mode !== 'scrub') $('watch-move').textContent = !end && beat.move && seg.kind === 'solve' ? root.Say.move(t.stateAt(at), beat.move, seg.pieces) : '';
 
     /* light the step's piece; before its first move, lean until the piece can be seen, then come back so that R is on the right */
     var lit = !end && seg.pieces && p.mode !== 'scrub' ? seg.pieces : null, wanted = lit ? lit.join() : '';
@@ -211,18 +214,8 @@
     APP.setShapes(on);
   });
 
-  /* space plays and pauses, the arrows go a move at a time, and on the cube itself they look around it */
-  document.addEventListener('keydown', function (e) {
-    if (APP.current() !== 'watch' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-    var tag = e.target && e.target.tagName;
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
-    if (e.target === $('watch-canvas')) {
-      var d = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key];
-      if (d) { e.preventDefault(); view.spin(d[0], d[1]); return; }
-    }
-    if (e.key === ' ' && !/^(BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
-    else if (now && e.key === 'ArrowRight') { e.preventDefault(); now.player.next(); }
-    else if (now && e.key === 'ArrowLeft') { e.preventDefault(); now.player.back(); }
+  root.Controls.listen({
+    here: function () { return APP.current() === 'watch'; }, canvas: $('watch-canvas'), view: view, player: function () { return now && now.player; }
   });
   /* leaving the screen pauses it */
   document.addEventListener('cubeology:tab', function (e) {

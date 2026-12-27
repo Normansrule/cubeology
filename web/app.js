@@ -44,7 +44,7 @@
   /* ===================== the screens ===================== */
   /* Five areas, each with one or more screens. A screen is its name after the #, so links, bookmarks, and the browser's
      Back button all work; the names the first version used still open the same screens. */
-  var AREAS = { watch: ['watch'], train: ['train'], learn: ['methods', 'perm'], library: ['algs', 'sizes', 'sheets'], yours: ['cube', 'enter'] };
+  var AREAS = { watch: ['watch'], train: ['train'], learn: ['methods', 'lessons', 'perm'], library: ['algs', 'sizes', 'sheets'], yours: ['cube', 'enter'] };
   var screen = '';
   function areaOf(name) { return Object.keys(AREAS).filter(function (a) { return AREAS[a].indexOf(name) >= 0; })[0]; }
   function currentTab() { return screen; }
@@ -72,9 +72,16 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', function () {
-    var name = location.hash.slice(1) || 'watch';
+    var name = named() || 'watch';
     if (areaOf(name) && name !== screen) { select(name); window.scrollTo(0, 0); }
+    toPart();
   });
+  /* #perm/order is the screen perm, at its part order; #lessons/ID is a lesson (explainer.js) */
+  function named() { return location.hash.slice(1).split('/')[0]; }
+  function toPart() {
+    var part = /^#perm\/([a-z]+)$/.exec(location.hash), at = part && $('part-' + part[1]);
+    if (at) at.scrollIntoView();
+  }
 
   function engineReady() { return B.state.mode === 'wasm' || B.state.mode === 'api'; }
 
@@ -170,9 +177,10 @@
     setStatus('Doing ' + plural(C.length(r.moves), 'turn', 'turns') + ': ' + C.format(r.moves) + '.');
   });
 
-  /* keys: U R F D L B M E S X Y Z turn (Shift for the other way), Backspace undoes, space steps, arrows look */
+  /* keys: U R F D L B M E S X Y Z turn (Shift for the other way), Backspace undoes, and the rest are the keys every
+     player shares (controls.js) */
   document.addEventListener('keydown', function (e) {
-    if (currentTab() !== 'cube' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (currentTab() !== 'cube' || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var k = e.key;
@@ -184,12 +192,10 @@
       return;
     }
     if (k === 'Backspace') { e.preventDefault(); undo(); return; }
-    if (k === ' ' && tag !== 'BUTTON' && tag !== 'SUMMARY') { if (sol) { e.preventDefault(); stepForward(); } return; }
     if (k === 'Escape' && sol) { closeSolution(); return; }
-    if (t === $('cube-canvas')) {
-      var d = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[k];
-      if (d) { e.preventDefault(); view.spin(d[0], d[1]); }
-    }
+  });
+  window.Controls.listen({
+    here: function () { return currentTab() === 'cube'; }, canvas: $('cube-canvas'), view: view, player: function () { return sol && solutionPlayer; }
   });
 
   /* ===================== scramble, reset, undo ===================== */
@@ -345,12 +351,36 @@
   function stopPlaying() { playing = false; if (sol) paintSolution(); }
   $('btn-next').addEventListener('click', function () { stopPlaying(); stepForward(); });
   $('btn-back').addEventListener('click', stepBack);
-  $('btn-play').addEventListener('click', function () {
+  function togglePlaying() {
     if (playing) { stopPlaying(); return; }
     playing = true;
     paintSolution();
     if (!view.busy()) stepForward();
-  });
+  }
+  $('btn-play').addEventListener('click', togglePlaying);
+  /* turn on or back to a place in the solution, every move of the way; a long way takes about as long as a short one */
+  var GLIDE = 1200;
+  function goTo(pos) {
+    stopPlaying();
+    var to = Math.max(0, Math.min(sol.moves.length, pos)), from = sol.pos;
+    var way = to >= from ? sol.moves.slice(from, to) : C.inverse(sol.moves.slice(to, from));
+    sol.pos = to;
+    view.play(way, { source: 'solution', fast: true, ms: GLIDE / Math.max(1, way.length) });
+    paintSolution();
+  }
+  /* where a step begins: the one at pos, or the one d steps from it */
+  function stepStart(d) {
+    var s = sol.pos < sol.moves.length ? sol.owner[sol.pos] : sol.steps.length, at = sol.owner.indexOf(s);
+    if (d < 0 && at >= 0 && sol.pos > at) return at;
+    at = sol.owner.indexOf(s + d);
+    return at >= 0 ? at : (d > 0 ? sol.moves.length : 0);
+  }
+  var solutionPlayer = {
+    get playing() { return playing; },
+    play: togglePlaying, pause: stopPlaying, next: function () { stopPlaying(); stepForward(); }, back: stepBack,
+    nextStep: function () { goTo(stepStart(1)); }, prevStep: function () { goTo(stepStart(-1)); },
+    start: function () { goTo(0); }, end: function () { goTo(sol.moves.length); }
+  };
   $('btn-close-solution').addEventListener('click', function () { closeSolution(); });
 
   function solveShortest() {
@@ -1017,7 +1047,8 @@
   paintEditor();
   vectorsReady.then(function () { renderAlgs(); renderGuide(); renderSheet(); if (vectors) $('train-list').appendChild(trainerGrid()); });
   document.addEventListener('cubeology:tab', function (e) { if (e.detail === 'cube') { net.update(view.state); recognize(); } });
-  select(areaOf(location.hash.slice(1)) ? location.hash.slice(1) : 'watch');
+  select(areaOf(named()) ? named() : 'watch');
+  toPart();
   idle();
   view.draw();
 

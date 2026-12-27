@@ -79,6 +79,52 @@
   cycFigure.appendChild(cycSvg);
   cyc.appendChild(cycFigure);
   var lessonNet = new V.Net(cycSvg, { size: 22 });
+  /* the same loops one piece at a time, on the player the lessons use */
+  var hops = null;
+  var hopBack = button('Back', function () { hops.player.back(); }, { 'aria-label': 'Back one piece' });
+  var hopPlay = button('Step round the loops', function () {
+    if (hops.player.playing) hops.player.pause();
+    else if (hops.player.pos >= hops.timeline.length) hops.player.start();
+    else hops.player.play();
+  }, { 'class': 'primary' });
+  var hopNext = button('Next', function () { hops.player.next(); }, { 'aria-label': 'Next piece' });
+  var hopRow = h('div', { 'class': 'cycle-player', role: 'group', 'aria-label': 'Step round the loops' }, [hopBack, hopPlay, hopNext]);
+  var hopSay = h('p', { 'class': 'cycle-say', id: 'cycle-say', 'aria-live': 'polite' });
+  hopRow.hidden = true;
+  cyc.appendChild(hopRow);
+  cyc.appendChild(hopSay);
+  /* loops: [{cycle, names, what, change}], in the engine's order; change is how a piece comes home, or '' */
+  function setHops(loops) {
+    if (hops) hops.player.dispose();
+    hops = null;
+    hopSay.textContent = '';
+    hopRow.hidden = !loops.length;
+    if (!loops.length) return;
+    var segments = [];
+    loops.forEach(function (l, i) {
+      l.names.forEach(function (name, k) {
+        var next = l.names[(k + 1) % l.names.length], first = k === l.names.length - 1;
+        segments.push({
+          id: i + '-' + k, kind: 'line', moves: [], ms: 1500, cycle: l.cycle, hop: k,
+          why: 'Loop ' + (i + 1) + ' of ' + loops.length + ', piece ' + (k + 1) + ' of ' + l.names.length + '. The ' + l.what + ' at ' + name +
+            (l.names.length === 1 ? ' stays there and comes back ' + l.change + '.' : ' goes to ' + next + (first ? ', which closes the loop' + (l.change ? ', and once round it has come back ' + l.change : '') : '') + '.')
+        });
+      });
+    });
+    var timeline = window.Timeline.build(C.solved(), [{ id: 'all', kind: 'line', moves: [], ms: 200, why: '' }].concat(segments));
+    hops = { timeline: timeline, player: null };
+    hops.player = window.Timeline.player(timeline, { view: { hold: function () {}, crossfade: function () {} }, onChange: function (p) {
+      var end = p.pos >= timeline.length, seg = timeline.segmentAt(p.pos);
+      hopPlay.textContent = p.playing ? 'Pause' : (p.pos === 0 ? 'Step round the loops' : (end ? 'Start again' : 'Play'));
+      hopBack.disabled = p.pos === 0; hopNext.disabled = end;
+      if (hopSay.textContent !== (end ? 'That is every loop.' : seg.why)) hopSay.textContent = end ? 'That is every loop.' : seg.why;
+      lessonNet.pointAt(end ? null : seg.cycle || null, seg.hop);
+      lessonNet.light(end || !seg.cycle ? null : [seg.cycle.stickers[seg.hop]]);
+    } });
+    hopBack.disabled = true; hopNext.disabled = false; hopPlay.textContent = 'Step round the loops';
+    lessonNet.light(null);
+  }
+  document.addEventListener('cubeology:tab', function () { if (hops && hops.player.playing) hops.player.pause(); });
   var cycOut = h('div', { 'class': 'lesson-out', 'aria-live': 'polite' });
   cyc.appendChild(cycOut);
 
@@ -126,19 +172,28 @@
     var m = seqMoves();
     repeats = 0; repState = C.solved(); lessonNet.update(repState); counter.textContent = 'Repeats so far: 0';
     clear(orderOut);
+    setHops([]);
+    if (!m || !m.length) lessonNet.showCycles([]);
+    if (m && !m.length) {
+      clear(cycOut);
+      cycOut.appendChild(h('p', { 'class': 'error', text: seqField.input.value.trim() ? 'That sequence does nothing: its turns cancel out.' : 'Type a sequence first, for example R U.' }));
+      return;
+    }
     if (!m) { clear(cycOut); cycOut.appendChild(h('p', { 'class': 'error', text: 'Could not read that sequence ' + C.tryParse(seqField.input.value).error + '.' })); return; }
     var kind = document.querySelector('input[name="draw-kind"]:checked').value;
     ask('analyze', { moves: seqField.input.value }, cycOut, function (a) {
       lastOrder = a.order;
       clear(cycOut);
       var cycles = [];
-      var lines = [];
+      var lines = [], loops = [];
       if (kind === 'pieces' && a.pieces) {
         a.pieces.corners.forEach(function (c) {
           cycles.push({ kind: 'corner', stickers: c.positions.map(function (p) { return C.CORNER_FACELETS[p][0]; }) });
+          loops.push({ cycle: cycles[cycles.length - 1], names: c.names, what: 'corner', change: c.turn ? 'twisted' : '' });
         });
         a.pieces.edges.forEach(function (c) {
           cycles.push({ kind: 'edge', stickers: c.positions.map(function (p) { return C.EDGE_FACELETS[p][0]; }) });
+          loops.push({ cycle: cycles[cycles.length - 1], names: c.names, what: 'edge', change: c.turn ? 'flipped' : '' });
         });
         function describe(list, what, change) {
           list.forEach(function (c) {
@@ -159,6 +214,7 @@
         if (kind === 'pieces') lines.push('Slices, wide turns, and rotations move centers, so this sequence is drawn as stickers.');
       }
       lessonNet.showCycles(cycles);
+      setHops(loops);
       cycOut.appendChild(h('p', { 'class': 'big-number', text: 'Order ' + group(a.order) }));
       lines.forEach(function (l) { cycOut.appendChild(h('p', { text: l })); });
     });
