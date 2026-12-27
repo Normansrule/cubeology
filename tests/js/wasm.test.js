@@ -45,10 +45,19 @@ if (!file || !fs.existsSync(file)) {
   }
 
   test('every question named in the protocol is exported', () => {
-    for (const q of ['alloc', 'free', 'warm_up', 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', 'perm']) {
+    for (const q of ['alloc', 'free', 'warm_up', 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', 'perm', 'derive']) {
       assert.equal(typeof wasm['cube_' + q], 'function', 'cube_' + q);
     }
     assert.ok(wasm.memory instanceof WebAssembly.Memory);
+  });
+
+  test('every derivation holds, and the largest number arrives whole', () => {
+    for (const kind of ['corner-positions', 'cube-positions', 'one-in-twelve', 'eighteen-turns']) {
+      const a = ask('derive', { kind });
+      assert.ok(a.ok, kind);
+      for (const l of a.lines) assert.equal(l.holds, true, kind + ', ' + l.id);
+    }
+    assert.equal(ask('derive', { kind: 'cube-positions' }).lines.at(-1).values.total, '43252003274489856000');
   });
 
   test('apply matches the vectors', () => {

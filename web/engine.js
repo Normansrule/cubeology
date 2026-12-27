@@ -72,7 +72,7 @@
     });
   });
 
-  /* Ask cube-core a question: 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', or 'perm'. */
+  /* Ask cube-core a question: 'apply', 'check', 'solve', 'scramble', 'analyze', 'recognize', 'perm', or 'derive'. */
   function ask(question, input) {
     return ready.then(function () {
       if (state.mode === 'wasm') {

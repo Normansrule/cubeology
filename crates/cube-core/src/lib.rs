@@ -8,6 +8,7 @@
 //! * [`cubie`] is the same cube as pieces: where each corner and edge is, and how it is turned.
 //! * [`solvable`] says whether a sticker pattern is one a real cube can reach, and if not, which rule it breaks.
 //! * [`group`] counts positions and finds the order and cycles of a move sequence.
+//! * [`derive`] works out the lessons' numbers a line at a time, each line twice.
 //! * [`perm`] is permutations on their own (order, cycles, parity) and where else they work: card shuffles,
 //!   gift exchanges, sliding puzzles, and check digits.
 //! * [`solver`] finds a short solution with Kociemba's two-phase algorithm.
@@ -19,6 +20,7 @@
 #[cfg(feature = "json")]
 pub mod api;
 pub mod cubie;
+pub mod derive;
 pub mod facelets;
 pub mod geometry;
 pub mod group;
