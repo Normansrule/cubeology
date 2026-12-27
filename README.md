@@ -18,7 +18,7 @@ every number it shows is checked by its own code first.
 
 - **Watch.** The home screen. Press once and the computer scrambles a cube and solves it: layer by layer, the speedcuber
   way (CFOP: cross, first two layers, orientation, permutation), or by the shortest solution it can find. Each step
-  lights up the piece it is about and says why its moves work. Every move is a tile on a strip you can drag to any
+  lights up the piece it is about and says why its moves work, and each move says what it does to that piece. Every move is a tile on a strip you can drag to any
   moment; play, pause, step, and change the speed with buttons or keys; and take the same scramble over yourself.
 - **Train.** The trainer's algorithms, each set up on the cube to play, and the way to a timed cube.
 - **The cube.** A 3D cube you can drag around and turn with the move buttons, the keyboard (U R F D L B, with Shift
@@ -44,6 +44,10 @@ every number it shows is checked by its own code first.
 - **Permutations.** The math lesson in `docs/lessons/permutations.md`, made interactive: cycle arrows for any
   sequence, an order counter that repeats a sequence until the cube comes home, parity and impossible cubes,
   commutators, counting, perfect shuffles, gift exchanges, the 15 puzzle, and ISBN check digits.
+- **Lessons.** How many ways the corners can sit, how many positions the cube has, why a cube put back together at random
+  is solvable one time in 12, and why some positions need at least 18 turns. Each is worked out a line at a time beside
+  a cube that shows it. Your own device computes every number twice, by two routes, and a line gets its tick only when
+  both agree. Play, step, or drag through them, or print them.
 - **Cheat sheets.** Printable pages made from the same checked algorithms: beginner, two-look last layer, PLL, OLL, the
   2x2, 4x4 parity, and blindfolded letters and setups.
 
@@ -140,6 +144,10 @@ Cubeology does not take its facts on trust.
 - **Numbers are computed.** The 43,252,003,274,489,856,000 positions, the orders the lesson quotes, the shuffle and gift
   exchange counts, and the check-digit facts come from `cube-core` (`group.rs` and `perm.rs`) and are pinned in its
   tests. The page shows the engine's numbers; it does not store its own.
+- **Every line of a lesson is derived twice.** `crates/cube-core/src/derive.rs` works each line out by its formula and
+  again by a route that does not use the formula: counting what the six turns can do (the Schreier-Sims algorithm),
+  listing every case, or trying every sequence of turns. The lesson files hold words and the names of numbers. A test
+  (`tests/js/lesson-model.test.js`) refuses one that has a result typed into it.
 - **The layer-by-layer and CFOP solvers** (ported from the trainer to `web/stages.js`) are tested on 150 random cubes
   each, and every stage is checked to leave what it promises (the cross, the first layer, the first two layers).
 
@@ -172,11 +180,14 @@ node tests/js/tokens.test.js                                 # every color pair'
 node tests/js/motion.test.js                                 # the springs
 node tests/js/scene.test.js                                  # the cube's geometry, and the steps' highlighted pieces
 node tests/js/timeline.test.js                               # play, pause, step, and scrub
+node tests/js/lesson-model.test.js                           # the lesson files, and that no result is typed in
+node tests/js/say.test.js                                    # the sentence for each move
 node tests/js/wasm.test.js web/cube_wasm.wasm                # the WebAssembly, the way the page calls it
 ```
 
 The page is also tested in a real browser: every screen on a desk and on a phone, in light and dark, against committed
-pictures and the axe accessibility rules, and the Watch screen from the first press to the solved cube. These need
+pictures and the axe accessibility rules, every step of every lesson, and the Watch screen from the first press to the
+solved cube. These need
 [Playwright](https://playwright.dev/), which is used only for the tests:
 
 ```
@@ -192,10 +203,10 @@ own `/api/` endpoints instead, so the downloaded app solves either way. The webs
 
 | Path | What it is |
 |---|---|
-| `crates/cube-core` | The cube: stickers, notation, pieces, solvability, the group, permutations, the two-phase solver, last-layer recognition, and the JSON API (`api`, behind the `json` feature) |
+| `crates/cube-core` | The cube: stickers, notation, pieces, solvability, the group, permutations, the lessons' derivations, the two-phase solver, last-layer recognition, and the JSON API (`api`, behind the `json` feature) |
 | `crates/cube-wasm` | The core for the browser: plain `extern "C"` functions over one length-prefixed buffer protocol |
 | `crates/cube-cli` | `cubeology`: the terminal commands and `cubeology serve` |
-| `web/` | The app (also the website): `index.html`, `tokens.css` (every color, size, and space), `app.css`, `app.js`, and the engine, guide, and lesson scripts; `scene.js`, `render.js`, `motion.js`, and `view.js` (drawing and moving the cube); `timeline.js`, `strip.js`, and `watch.js` (the Watch screen); `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes screen), and `bld.js` (blindfolded tracing) |
+| `web/` | The app (also the website): `index.html`, `tokens.css` (every color, size, and space), `app.css`, `app.js`, and the engine, guide, and lesson scripts; `scene.js`, `render.js`, `motion.js`, and `view.js` (drawing and moving the cube); `timeline.js`, `strip.js`, `say.js`, and `watch.js` (the Watch screen); `lessons/`, `lesson-model.js`, `formula.js`, and `explainer.js` (the Lessons screen); `controls.js` (the keys); `katex/` (KaTeX, which sets the formulas; MIT, its license beside it); `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes screen), and `bld.js` (blindfolded tracing) |
 | `reference/` | The Python reference and the script that writes `tests/vectors/` |
 | `tests/vectors/` | Reference answers and the sourced algorithm sets |
 | `tests/js/` | Plain Node tests, nothing to install |
