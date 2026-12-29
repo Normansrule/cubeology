@@ -7,7 +7,8 @@ see the permutations that make it all work.
 
 **Use it in your browser: <https://normansrule.github.io/cubeology/>**
 
-Everything runs on your own computer. The page loads only its own files, sends nothing anywhere, and keeps nothing.
+Everything runs on your own computer. The page loads only its own files and sends nothing anywhere. It keeps nothing
+either, unless you turn on practice history, which stays on your device until you delete it.
 
 **Who it is for.** The name means "the study of the cube," and the app serves three kinds of people: beginners learning
 their first solve, cubers drilling the algorithms they use, and students and teachers who want to see real mathematics
@@ -20,7 +21,12 @@ every number it shows is checked by its own code first.
   way (CFOP: cross, first two layers, orientation, permutation), or by the shortest solution it can find. Each step
   lights up the piece it is about and says why its moves work, and each move says what it does to that piece. Every move is a tile on a strip you can drag to any
   moment; play, pause, step, and change the speed with buttons or keys; and take the same scramble over yourself.
-- **Train.** The trainer's algorithms, each set up on the cube to play, and the way to a timed cube.
+- **Train.** For a first solve, **Your next move**: solve a whole cube yourself and ask for as much help as you want,
+  first which piece, then where it goes, then the turn. Any turns that work count. For getting faster: a **case drill**
+  over all 78 last-layer cases, on the screen or on your own cube; **name the case** from one side; a **cross trainer**
+  that sets a cross of 3 to 8 turns and then shows the shortest there is; **look ahead**, which asks where one piece went
+  while the cube turned; and a **competition round** of five, with inspection, penalties, and the average worked out by
+  the World Cube Association's rules, or today's scramble, the same for everyone. The trainer's algorithms are here too.
 - **The cube.** A 3D cube you can drag around and turn with the move buttons, the keyboard (U R F D L B, with Shift
   for the other direction; M E S for slices; X Y Z to turn the whole cube), or typed notation, including repeats
   `(R U)3`, commutators `[R, U]`, and conjugates `[F: R U R']`. A timer starts with your first turn after a scramble.
@@ -182,6 +188,8 @@ node tests/js/scene.test.js                                  # the cube's geomet
 node tests/js/timeline.test.js                               # play, pause, step, and scrub
 node tests/js/lesson-model.test.js                           # the lesson files, and that no result is typed in
 node tests/js/speed.test.js                                  # the speedcuber's solve, and that its reasons are true
+node tests/js/practice.test.js                               # the drills: cases, goals, crosses, and competition timing
+node tests/js/keep.test.js                                   # practice history: off until asked for, gone when turned off
 node tests/js/say.test.js                                    # the sentence for each move
 node tests/js/wasm.test.js web/cube_wasm.wasm                # the WebAssembly, the way the page calls it
 ```

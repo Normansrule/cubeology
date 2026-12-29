@@ -153,19 +153,10 @@
     view.play([C.inverseMove(m)], { source: 'undo' });
   }
 
-  /* the move pads */
-  function padButton(container, move) {
-    var base = move.charAt(0), suffix = move.slice(1);
-    var faceName = { U: 'top', D: 'bottom', R: 'right face', L: 'left face', F: 'front face', B: 'back face', M: 'middle slice', E: 'equator slice', S: 'standing slice',
-      x: 'whole cube on x', y: 'whole cube on y', z: 'whole cube on z', u: 'top two layers', d: 'bottom two layers', r: 'right two layers', l: 'left two layers', f: 'front two layers', b: 'back two layers' }[base];
-    var how = suffix === "'" ? 'counterclockwise' : (suffix === '2' ? 'twice' : 'clockwise');
-    var face = 'URFDLB'.indexOf(base) >= 0 ? base : 'other';
-    var btn = h('button', { 'class': 'chip pad-btn f-' + face, 'aria-label': move + ', turn the ' + faceName + ' ' + how, text: move });
-    btn.addEventListener('click', function () { userMoves(C.parse(move)); });
-    container.appendChild(btn);
-  }
-  ['U', 'D', 'R', 'L', 'F', 'B'].forEach(function (f) { [f, f + "'", f + '2'].forEach(function (m) { padButton($('move-pad'), m); }); });
-  ['M', 'E', 'S', 'r', 'u', 'f', 'l', 'd', 'b', 'x', 'y', 'z'].forEach(function (f) { [f, f + "'", f + '2'].forEach(function (m) { padButton($('move-pad-more'), m); }); });
+  /* the move pads and the letter keys (turning.js) */
+  window.Turning.pad($('move-pad'), userMoves);
+  window.Turning.pad($('move-pad-more'), userMoves, ['M', 'E', 'S', 'r', 'u', 'f', 'l', 'd', 'b', 'x', 'y', 'z']);
+  window.Turning.listen({ here: function () { return currentTab() === 'cube'; }, onMoves: userMoves, onUndo: undo });
 
   $('notation-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -177,22 +168,11 @@
     setStatus('Doing ' + plural(C.length(r.moves), 'turn', 'turns') + ': ' + C.format(r.moves) + '.');
   });
 
-  /* keys: U R F D L B M E S X Y Z turn (Shift for the other way), Backspace undoes, and the rest are the keys every
-     player shares (controls.js) */
+  /* the rest of the keys are the ones every player shares (controls.js) */
   document.addEventListener('keydown', function (e) {
     if (currentTab() !== 'cube' || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-    var t = e.target, tag = t && t.tagName;
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    var k = e.key;
-    var letters = { u: 'U', r: 'R', f: 'F', d: 'D', l: 'L', b: 'B', m: 'M', e: 'E', s: 'S', x: 'x', y: 'y', z: 'z' };
-    var base = letters[k.toLowerCase()];
-    if (base && k.length === 1) {
-      e.preventDefault();
-      userMoves([new C.Move(base, e.shiftKey ? 3 : 1)]);
-      return;
-    }
-    if (k === 'Backspace') { e.preventDefault(); undo(); return; }
-    if (k === 'Escape' && sol) { closeSolution(); return; }
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName)) return;
+    if (e.key === 'Escape' && sol) closeSolution();
   });
   window.Controls.listen({
     here: function () { return currentTab() === 'cube'; }, canvas: $('cube-canvas'), view: view, player: function () { return sol && solutionPlayer; }
@@ -1061,6 +1041,7 @@
   idle();
   view.draw();
 
-  window.CubeologyApp = { showOnCube: showOnCube, chips: chips, view: view, engineReady: engineReady, vectorsReady: vectorsReady, library: library, showTab: showTab, current: currentTab,
-    randomTurns: randomTurns, seed: seed, tryIt: tryIt, setShapes: setShapes };
+  window.CubeologyApp = { showOnCube: showOnCube, chips: chips, el: h, plural: plural,
+    cases: function () { return vectors && { oll: vectors.oll.cases, pll: vectors.pll.cases }; }, view: view, engineReady: engineReady, vectorsReady: vectorsReady, library: library, showTab: showTab, current: currentTab,
+    tick: function () { if (sound.on) sound.click(); }, randomTurns: randomTurns, seed: seed, tryIt: tryIt, setShapes: setShapes };
 })();

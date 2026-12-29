@@ -9,7 +9,11 @@ All notable changes to Cubeology are recorded here. Versions follow [Semantic Ve
 - **Watch**, the new home screen: one press scrambles the cube and solves it, with a caption for every step, the piece it
   is about lit up, and every move on a strip that plays, pauses, steps, and scrubs. Three ways to solve; three speeds.
   Works without the solving engine, from the keyboard, and on a phone.
-- **Train**: the trainer's algorithms on a screen of their own.
+- **Train**, a screen for practice, in two tracks. **Your next move** takes someone through a first solve with hints, one
+  at a time, and counts any turns that work. **Case drill**, **Name the case**, **Cross trainer**, **Look ahead**, and
+  **Competition round** are for getting faster, on the screen or with a real cube. The trainer's algorithms are there too.
+- **Practice history**, off unless you turn it on. It stays on your device, can be saved as a file, and is deleted when
+  you turn it off. The README's line about keeping nothing now says so.
 - **Watch it on the big cube**, for the cube you are turning, and **Try it yourself**, for the scramble you watched.
 - A light and dark switch, and shapes on the colors.
 - The check under **Enter your cube** rings the stickers of a piece that cannot exist, and says so when the rule is about

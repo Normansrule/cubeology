@@ -105,14 +105,68 @@
 
   <!-- ===================== train ===================== -->
   <section class="panel" id="panel-train" hidden>
-    <h1>Train</h1>
-    <p class="lede">Pick a case, see it set up on the cube, and play the algorithm until your hands know it.</p>
-    <div class="ways">
-      <a class="way" href="#methods"><strong>Starting out</strong><span>Learn one step at a time with the layer-by-layer guide, then watch a whole solve done that way.</span></a>
-      <a class="way" href="#cube"><strong>Getting faster</strong><span>Scramble a cube and solve it against the clock. The timer starts with your first turn.</span></a>
+    <div id="train-home">
+      <h1>Train</h1>
+      <p class="lede">Practice on the cube here or the one in your hands.</p>
+      <div class="tracks">
+        <section aria-labelledby="track-new">
+          <h2 id="track-new">Starting out</h2>
+          <ul id="train-new" class="ways">
+            <li class="elsewhere"><a class="way" href="#methods"><strong>Read the guide first</strong><span>The layer-by-layer way, one part at a time, with every algorithm it uses.</span></a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="track-fast">
+          <h2 id="track-fast">Getting faster</h2>
+          <ul id="train-fast" class="ways">
+            <li class="elsewhere"><a class="way" href="#cube"><strong>Time a solve on the screen</strong><span>Scramble a cube and solve it against the clock. The timer starts with your first turn.</span></a></li>
+          </ul>
+        </section>
+      </div>
+      <div class="keep">
+        <p><input type="checkbox" id="keep-on" aria-describedby="keep-say"> <label for="keep-on">Remember my practice on this device. Nothing is sent anywhere.</label></p>
+        <p id="keep-say" class="hint" role="status"></p>
+        <p id="keep-tools" hidden><button id="keep-copy" type="button">Save a copy</button></p>
+      </div>
+      <h2>The trainer’s algorithms</h2>
+      <p class="lede">Pick a case, see it set up on the cube, and play the algorithm until your hands know it.</p>
+      <div id="train-list"></div>
     </div>
-    <h2>The trainer’s algorithms</h2>
-    <div id="train-list"></div>
+    <article id="drill" class="drill" hidden aria-labelledby="drill-title">
+      <header class="explain-top">
+        <a href="#train">All practice</a>
+        <h1 id="drill-title" tabindex="-1"></h1>
+        <button class="btn-keys" type="button" aria-label="Keys you can use">?</button>
+      </header>
+      <div class="watch-stage">
+        <canvas id="drill-canvas" tabindex="0" role="img" aria-label="The cube. Drag it, or focus it and use the arrow keys, to look around it."></canvas>
+        <div class="watch-caption drill-caption">
+          <p id="drill-clock" class="drill-clock" role="timer" hidden></p>
+          <div aria-live="polite" aria-atomic="true">
+            <p id="drill-where" class="watch-where"></p>
+            <h2 id="drill-head"></h2>
+            <p id="drill-say" class="watch-say"></p>
+          </div>
+          <div id="drill-panel"></div>
+          <div id="drill-choices" class="watch-choices drill-choices"></div>
+          <p id="drill-note" class="hint" role="status"></p>
+          <div id="drill-extra"></div>
+        </div>
+      </div>
+      <div class="drill-desk">
+        <div id="drill-player" class="watch-controls" hidden>
+          <button id="drill-back" type="button" aria-label="Back one turn">Back</button>
+          <button id="drill-play" class="primary" type="button">Play</button>
+          <button id="drill-next" type="button" aria-label="Next turn">Next</button>
+          <span id="drill-count" class="watch-count"></span>
+        </div>
+        <div id="drill-pad" class="pad drill-pad" role="group" aria-label="Turn a face" hidden></div>
+        <div class="watch-options">
+          <div id="drill-options" class="watch-options"></div>
+          <button id="drill-undo" type="button" hidden>Undo a turn</button>
+          <button id="drill-look" type="button">Reset the view</button>
+        </div>
+      </div>
+    </article>
   </section>
 
   <!-- ===================== the cube ===================== -->
@@ -393,6 +447,7 @@
     </tbody>
   </table>
   <p>When the cube itself has the focus, the arrow keys look around it.</p>
+  <p>While you practice, <kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> turn a side, with <kbd>Shift</kbd> the other way, and <kbd>Backspace</kbd> undoes a turn.</p>
   <button id="keys-close" class="primary" type="button">Close</button>
 </dialog>
 
@@ -418,6 +473,7 @@
 <script src="timeline.js"></script>
 <script src="lesson.js"></script>
 <script src="controls.js"></script>
+<script src="turning.js"></script>
 <script src="app.js"></script>
 <script src="puzzles.js"></script>
 <script src="strip.js"></script>
@@ -426,5 +482,13 @@
 <script src="formula.js"></script>
 <script src="explainer.js"></script>
 <script src="watch.js"></script>
+<script src="practice.js"></script>
+<script src="keep.js"></script>
+<script src="trainer.js"></script>
+<script src="train-next.js"></script>
+<script src="train-cases.js"></script>
+<script src="train-cross.js"></script>
+<script src="train-look.js"></script>
+<script src="train-round.js"></script>
 </body>
 </html>

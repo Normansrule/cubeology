@@ -42,6 +42,8 @@ jobs:
           node tests/js/lesson-model.test.js
           node tests/js/say.test.js
           node tests/js/speed.test.js
+          node tests/js/practice.test.js
+          node tests/js/keep.test.js
       - name: The WebAssembly, in release mode
         run: cargo build --release --locked -p cube-wasm --target wasm32-unknown-unknown
       - name: The WebAssembly answers through the page's buffer protocol
