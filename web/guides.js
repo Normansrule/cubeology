@@ -47,7 +47,7 @@
       intro: 'The method most speedcubers use. The cross is the same as the beginner method, but planned in full ' +
         'before the first turn. Then each bottom corner is paired with the middle edge next to it and the pair goes ' +
         'in together, so the first two layers finish in four pairs. The last layer is oriented (OLL) and then ' +
-        'permuted (PLL). The CFOP pairs button under Your cube solves your cube this way.',
+        'permuted (PLL). Under Your cube, the speedcuber way solves your cube like this, and CFOP pairs does it with fewer algorithms to know.',
       sections: [
         { title: 'Cross', text: 'Build the white cross on the bottom. Try to plan all four edges before you turn, and ' +
           'keep the cube in one grip so the pairs that follow are easy to see.' },

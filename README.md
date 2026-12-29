@@ -181,6 +181,7 @@ node tests/js/motion.test.js                                 # the springs
 node tests/js/scene.test.js                                  # the cube's geometry, and the steps' highlighted pieces
 node tests/js/timeline.test.js                               # play, pause, step, and scrub
 node tests/js/lesson-model.test.js                           # the lesson files, and that no result is typed in
+node tests/js/speed.test.js                                  # the speedcuber's solve, and that its reasons are true
 node tests/js/say.test.js                                    # the sentence for each move
 node tests/js/wasm.test.js web/cube_wasm.wasm                # the WebAssembly, the way the page calls it
 ```

@@ -45,6 +45,7 @@ jobs:
           node tests/js/timeline.test.js
           node tests/js/lesson-model.test.js
           node tests/js/say.test.js
+          node tests/js/speed.test.js
 
   browser:
     name: The page in a browser

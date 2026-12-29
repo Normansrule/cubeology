@@ -3,6 +3,7 @@
 'use strict';
 const assert = require('assert');
 const C = require('../../web/cube.js'), S = require('../../web/stages.js'), Say = require('../../web/say.js');
+const Speed = require('../../web/speed.js'), LIB = Speed.library(require('../vectors/oll.json').cases, require('../vectors/pll.json').cases);
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -38,9 +39,9 @@ test('two pieces are both followed, and more are counted', () => {
 });
 test('on whole solves every sentence agrees with the engine', () => {
   let said = 0;
-  for (const mix of ["R U F' L2 D B R2 U' F D2 L B'", "B2 D2 U' B2 R2 U R2 U' L2 R2 F R F D2 L'"]) for (const how of ['lbl', 'cfop']) {
+  for (const mix of ["R U F' L2 D B R2 U' F D2 L B'", "B2 D2 U' B2 R2 U R2 U' L2 R2 F R F D2 L'"]) for (const how of ['lbl', 'cfop', 'speed']) {
     let st = C.after(mix);
-    for (const step of S.solve(st, how).steps) for (const mv of C.parse(step.moves.join(' '))) {
+    for (const step of (how === 'speed' ? Speed.solve(st, LIB) : S.solve(st, how)).steps) for (const mv of C.parse(step.moves.join(' '))) {
       const text = Say.move(st, mv, step.pieces), next = C.applyMove(st, mv);
       const at = (s, p) => C.CORNER_FACELETS.concat(C.EDGE_FACELETS).findIndex((f) => f.map((i) => s[i]).sort().join('') === p.split('').sort().join(''));
       if (step.pieces.length === 1) { said++; assert.strictEqual(/stays where it is/.test(text), at(st, step.pieces[0]) === at(next, step.pieces[0]), text); }

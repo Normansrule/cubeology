@@ -28,7 +28,7 @@ function test(name, fn) {
 /* a small fixed random source, so every run checks the same cubes */
 function lcg(seed) {
   let s = seed >>> 0;
-  return (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s % n; };
+  return (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); };      /* the low digits of s repeat, so use the high ones */
 }
 function randomScramble(rnd, n) {
   const out = [];

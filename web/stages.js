@@ -44,7 +44,7 @@
   function SCube(s) { this.s = s; }
   SCube.prototype.clone = function () { return new SCube(this.s.slice()); };
   SCube.prototype.move = function (m) {
-    var p = PERM[m], next = this.s.slice();
+    var p = PERM[m] || (PERM[m] = C.stickerPerm(C.parse(m))), next = this.s.slice();
     for (var i = 0; i < 54; i++) next[p[i]] = this.s[i];
     this.s = next;
     return this;
@@ -136,6 +136,38 @@
     var idx = 0, mul = 1;
     for (var i = 0; i < k; i++) { idx += curOS(cube, CROSS_HOMES[i]) * mul; mul *= 24; }
     return idx;
+  }
+
+  /* The whole cross at once, for speed.js. How far a cube is from having it (0 to 8 turns), up to cap different shortest
+     ways there, and how many positions are at each distance. */
+  function crossDistance(state) {
+    var cube = fromState(state);
+    return cube && buildCrossTables()[3][crossIndex(cube, 4)];
+  }
+  function crossBest(state, cap) {
+    var cube = fromState(state), T = buildCrossTables()[3], out = [];
+    if (!cube) return null;
+    (function go(c, left, way) {
+      if (out.length >= cap) return;
+      if (!left) { out.push(way); return; }
+      var last = way.length ? MOVES.indexOf(way[way.length - 1]) : -1, lastFace = last < 0 ? -1 : Math.floor(last / 3);
+      for (var m = 0; m < 18 && out.length < cap; m++) {
+        var face = Math.floor(m / 3);
+        /* MOVES goes U D, L R, F B, so opposite faces are neighbors; one order of the two is enough */
+        if (face === lastFace || (face === lastFace - 1 && lastFace % 2 === 1)) continue;
+        var next = c.clone().move(MOVES[m]);
+        if (T[crossIndex(next, 4)] === left - 1) go(next, left - 1, way.concat(MOVES[m]));
+      }
+    })(cube, T[crossIndex(cube, 4)], []);
+    return out;
+  }
+  var CROSS_COUNTS = null;
+  function crossCounts() {
+    if (!CROSS_COUNTS) {
+      CROSS_COUNTS = [];
+      buildCrossTables()[3].forEach(function (d) { if (d < 255) CROSS_COUNTS[d] = (CROSS_COUNTS[d] || 0) + 1; });
+    }
+    return CROSS_COUNTS;
   }
 
   /* ---------- helpers shared by the later stages ---------- */
@@ -492,7 +524,7 @@
 
   var API = {
     solve: solve, ALG: ALG, inverseOf: function (s) { return invSeq(s.split(' ')).join(' '); },
-    fromState: fromState, CROSS_HOMES: CROSS_HOMES, MIDSLOT: MIDSLOT, UEDGE: UEDGE, UCORNER: UCORNER
+    fromState: fromState, crossDistance: crossDistance, crossBest: crossBest, crossCounts: crossCounts, CROSS_HOMES: CROSS_HOMES, MIDSLOT: MIDSLOT, UEDGE: UEDGE, UCORNER: UCORNER
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.CubeStages = API;

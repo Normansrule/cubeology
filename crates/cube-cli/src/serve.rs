@@ -78,6 +78,7 @@ const ASSETS: &[Asset] = &[
     web!("app.js", JS),
     web!("cube.js", JS),
     web!("stages.js", JS),
+    web!("speed.js", JS),
     web!("view.js", JS),
     web!("engine.js", JS),
     web!("worker.js", JS),
