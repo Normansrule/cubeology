@@ -48,6 +48,7 @@ test('turn keys go to the screen in front', async ({ page }) => {
   expect(await state(page)).not.toBe(before[0]);
   expect(await yours()).toBe(before[1]);
   await page.goto('/#cube');
+  await expect(page.locator('#panel-cube')).toBeVisible();
   await page.keyboard.press('r');
   await page.waitForFunction((b) => window.CubeologyApp.view.state.join('') !== b, before[1]);
 });
@@ -117,6 +118,8 @@ test('a whole solve, from hints alone', async ({ page }) => {
 });
 
 test('wrong turns are never a dead end', async ({ page }) => {
+  /* always the same cube: on some others these turns happen to bring an edge home, and then they are not wrong */
+  await page.addInitScript(() => { crypto.getRandomValues = (a) => a.fill(7); });
   await open(page, 'next');
   await quick(page);
   const start = await state(page);
