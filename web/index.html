@@ -35,9 +35,10 @@
   <button id="btn-theme" type="button">Dark</button>
 </header>
 <nav class="pages" aria-label="In this section">
+  <div data-area="watch"><a href="#watch">One cube</a><a href="#race">Race three ways</a></div>
   <div data-area="learn" hidden><a href="#methods">Methods</a><a href="#lessons">Lessons</a><a href="#perm">Permutations</a></div>
   <div data-area="library" hidden><a href="#algs">Algorithms</a><a href="#sizes">Other sizes</a><a href="#sheets">Cheat sheets</a></div>
-  <div data-area="yours" hidden><a href="#cube">Turn a cube</a><a href="#enter">Enter your cube</a></div>
+  <div data-area="yours" hidden><a href="#cube">Turn a cube</a><a href="#enter">Enter your cube</a><a href="#follow">Follow along</a><a href="#doctor">Solve doctor</a></div>
 </nav>
 
 <main id="main">
@@ -97,8 +98,43 @@
               <option value="fast">fast</option>
             </select></span>
           <button id="btn-watch-shapes" type="button" aria-pressed="false">Shapes on colors</button>
+        </div>
+        <div class="watch-options watch-tools">
+          <button id="btn-watch-turn" type="button" aria-pressed="false" aria-controls="watch-pad">Turn it yourself</button>
+          <button id="btn-watch-aloud" type="button" aria-pressed="false">Read aloud</button>
+          <button id="btn-watch-own" type="button">Do it on your own cube</button>
+          <button id="btn-watch-link" type="button">Copy a link to this moment</button>
           <button id="btn-watch-new" type="button">New scramble</button>
         </div>
+        <p id="watch-note" class="watch-note" role="status"></p>
+        <input id="watch-link" class="watch-link" type="text" readonly aria-label="The link to this moment" hidden>
+        <div id="watch-pad" class="pad drill-pad" role="group" aria-label="Turn a face" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== the race ===================== -->
+  <section class="panel" id="panel-race" hidden>
+    <h1 class="visually-hidden">Race three ways of solving</h1>
+    <div id="race-box" class="race">
+      <div class="race-top">
+        <p id="race-say" class="race-say" role="status">One scramble, three ways to solve it, one turn each at a time. See how far apart they finish.</p>
+        <button id="race-start" class="primary big" type="button">Start the race</button>
+      </div>
+      <div id="race-lanes" class="race-lanes"></div>
+      <div class="race-desk">
+        <div class="race-map"><div id="race-tracks" class="race-tracks"></div><input id="race-seek" class="race-seek" type="range" min="0" max="1" value="0" step="1" aria-label="How far along the race is"></div>
+        <div class="watch-controls">
+          <button id="race-back" type="button" aria-label="Back one turn">Back</button>
+          <button id="race-play" class="primary" type="button">Play</button>
+          <button id="race-next" type="button" aria-label="Next turn">Next</button>
+          <span id="race-count" class="watch-count"></span>
+          <span class="option"><label for="race-speed">Speed</label>
+            <select id="race-speed"><option value="slow">slow</option><option value="normal" selected>normal</option><option value="fast">fast</option></select></span>
+          <button id="race-new" type="button">New scramble</button>
+          <button class="btn-keys" type="button" aria-label="Keys you can use">?</button>
+        </div>
+        <p id="race-scramble" class="hint"></p>
       </div>
     </div>
   </section>
@@ -212,6 +248,7 @@
           <button id="btn-solve-watch">Watch it on the big cube</button>
         </div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
+        <button id="btn-solve-doctor" type="button" hidden>See where your turns went</button>
 
         <section id="solution" class="solution" hidden aria-labelledby="solution-title">
           <h2 id="solution-title">Solution</h2>
@@ -255,6 +292,10 @@
   <section class="panel" id="panel-enter" hidden>
     <h1>Enter your cube</h1>
     <p class="lede">Paint the stickers to match the cube in your hands, then check it. Cubeology says whether a real cube can reach that pattern, and if not, which rule it breaks.</p>
+    <div id="enter-for" class="enter-for" hidden>
+      <p id="enter-for-text"></p>
+      <div class="actions"><button id="enter-for-go" class="primary" type="button"></button><button id="enter-for-back" type="button"></button></div>
+    </div>
     <div class="enter">
       <div>
         <fieldset class="palette" id="palette">
@@ -267,6 +308,7 @@
         <div class="actions">
           <button id="btn-edit-check" class="primary">Check it</button>
           <button id="btn-edit-solve">Solve it on the cube</button>
+          <button id="btn-edit-follow">Follow along on my cube</button>
           <button id="btn-edit-copy">Copy the cube on screen</button>
           <button id="btn-edit-clear">Start from solved</button>
         </div>
@@ -285,6 +327,76 @@
         </form>
       </div>
     </div>
+  </section>
+
+  <!-- ===================== follow along ===================== -->
+  <section class="panel" id="panel-follow" hidden>
+    <div id="follow-home" class="follow-home">
+      <h1>Follow along with your own cube</h1>
+      <p class="lede">One huge turn at a time. Tap anywhere for the next one. It stops now and then to check that your cube looks the same, and if it does not, it finds the turn that went wrong.</p>
+      <p class="follow-taste" aria-hidden="true"><span class="tile-move f-R">R</span><span class="tile-move f-U">U</span><span class="tile-move f-R">R'</span><span class="tile-move f-U">U'</span></p>
+      <p><span class="option"><label for="follow-method">Solve it</label>
+        <select id="follow-method"><option value="lbl">layer by layer</option><option value="speed">the speedcuber way</option><option value="short">the shortest way</option></select></span></p>
+      <div class="watch-choices">
+        <button id="follow-go" class="primary big" type="button">Mix up my solved cube, then solve it</button>
+        <button id="follow-mine" class="big" type="button">My cube is mixed up already</button>
+      </div>
+      <p id="follow-note" class="hint" role="status"></p>
+    </div>
+    <article id="follow-play" class="follow" aria-label="Follow along" hidden>
+      <header class="follow-top">
+        <button id="follow-stop" type="button">Stop</button>
+        <span id="follow-bar" class="follow-bar" aria-hidden="true"></span>
+        <button id="follow-aloud" type="button" aria-pressed="false">Read aloud</button>
+      </header>
+      <div id="follow-stage" class="follow-stage">
+        <canvas id="follow-canvas" tabindex="0" role="img" aria-label="The cube as yours should look. Drag it, or focus it and use the arrow keys, to look around it."></canvas>
+        <div class="follow-words">
+          <p id="follow-where" class="follow-where"></p>
+          <div id="follow-place" class="follow-place"></div>
+          <h2 id="follow-head"></h2>
+          <p id="follow-say" class="follow-say"></p>
+        </div>
+      </div>
+      <p id="follow-read" class="visually-hidden" aria-live="polite"></p>
+      <div id="follow-act" class="follow-act"></div>
+      <p id="follow-note-play" class="hint" role="status"></p>
+    </article>
+  </section>
+
+  <!-- ===================== the solve doctor ===================== -->
+  <section class="panel" id="panel-doctor" hidden>
+    <h1>Solve doctor</h1>
+    <p class="lede">See which part of your solve took the most extra turns. It is made for solves that start with a cross, then pairs, then the last layer. Nothing you write here leaves this page.</p>
+    <form id="doctor-form" class="doctor-form" autocomplete="off">
+      <div><label for="doctor-scramble">The scramble</label><textarea id="doctor-scramble" rows="2" spellcheck="false" aria-describedby="doctor-error"></textarea></div>
+      <div><label for="doctor-solve">Your solve, with its whole-cube turns (x y z); notes after // are skipped</label><textarea id="doctor-solve" rows="5" spellcheck="false" aria-describedby="doctor-error"></textarea></div>
+      <p id="doctor-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button class="primary" type="submit">Check this solve</button>
+        <button id="doctor-last" type="button">Bring my last solve</button>
+        <button id="doctor-example" type="button">Show me an example</button>
+      </div>
+      <p id="doctor-from" class="hint"></p>
+    </form>
+    <section id="doctor-result" class="doctor-result" aria-labelledby="doctor-head" hidden>
+      <h2 id="doctor-head" tabindex="-1"></h2>
+      <p id="doctor-say" class="watch-say"></p>
+      <div class="doctor-split">
+        <div id="doctor-table"></div>
+        <canvas id="doctor-canvas" tabindex="0" role="img" aria-label="The cube in this solve. Drag it, or focus it and use the arrow keys, to look around it."></canvas>
+      </div>
+      <div class="doctor-desk">
+        <div id="doctor-strip"></div>
+        <div class="watch-controls">
+          <button id="doctor-back" type="button" aria-label="Back one turn">Back</button>
+          <button id="doctor-play" class="primary" type="button">Play</button>
+          <button id="doctor-next" type="button" aria-label="Next turn">Next</button>
+          <span id="doctor-count" class="watch-count"></span>
+          <button class="btn-keys" type="button" aria-label="Keys you can use">?</button>
+        </div>
+      </div>
+    </section>
   </section>
 
   <!-- ===================== algorithms ===================== -->
@@ -447,7 +559,7 @@
     </tbody>
   </table>
   <p>When the cube itself has the focus, the arrow keys look around it.</p>
-  <p>While you practice, <kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> turn a side, with <kbd>Shift</kbd> the other way, and <kbd>Backspace</kbd> undoes a turn.</p>
+  <p>While you practice, or turn the cube yourself in Watch, <kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> turn a side, with <kbd>Shift</kbd> the other way, and <kbd>Backspace</kbd> undoes a turn.</p>
   <button id="keys-close" class="primary" type="button">Close</button>
 </dialog>
 
@@ -481,7 +593,12 @@
 <script src="lesson-model.js"></script>
 <script src="formula.js"></script>
 <script src="explainer.js"></script>
+<script src="beside.js"></script>
+<script src="aloud.js"></script>
 <script src="watch.js"></script>
+<script src="race.js"></script>
+<script src="follow.js"></script>
+<script src="doctor.js"></script>
 <script src="practice.js"></script>
 <script src="keep.js"></script>
 <script src="trainer.js"></script>

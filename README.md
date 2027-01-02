@@ -7,7 +7,8 @@ see the permutations that make it all work.
 
 **Use it in your browser: <https://normansrule.github.io/cubeology/>**
 
-Everything runs on your own computer. The page loads only its own files and sends nothing anywhere. It keeps nothing
+Everything runs on your own computer. The page loads only its own files and sends nothing anywhere: a link you copy
+holds the whole solve in the link itself, and reading aloud uses only voices stored on your device. It keeps nothing
 either, unless you turn on practice history, which stays on your device until you delete it.
 
 **Who it is for.** The name means "the study of the cube," and the app serves three kinds of people: beginners learning
@@ -21,6 +22,15 @@ every number it shows is checked by its own code first.
   way (CFOP: cross, first two layers, orientation, permutation), or by the shortest solution it can find. Each step
   lights up the piece it is about and says why its moves work, and each move says what it does to that piece. Every move is a tile on a strip you can drag to any
   moment; play, pause, step, and change the speed with buttons or keys; and take the same scramble over yourself.
+  Turn the cube yourself in the middle of a solve and the computer carries on from wherever you leave it. Copy a link to
+  any moment, or have every step read aloud by a voice stored on your device.
+- **Race three ways.** One scramble, solved layer by layer, by the speedcuber way, and by the shortest solution found, one
+  turn each at a time, with three tracks drawn to one scale.
+- **Follow along.** For the real cube in your hands: one huge turn at a time, and a tap anywhere for the next. It stops
+  now and then to ask if your cube looks the same. If it does not, paint what you have, and Cubeology tries every single
+  wrong turn you could have made and names the one that fits.
+- **Solve doctor.** Paste a scramble and your solve, or bring your last one, and see how many turns each stage took beside
+  the fewest Cubeology knows from that position. Its stages are checked against solves other people published.
 - **Train.** For a first solve, **Your next move**: solve a whole cube yourself and ask for as much help as you want,
   first which piece, then where it goes, then the turn. Any turns that work count. For getting faster: a **case drill**
   over all 78 last-layer cases, on the screen or on your own cube; **name the case** from one side; a **cross trainer**
@@ -188,6 +198,7 @@ node tests/js/scene.test.js                                  # the cube's geomet
 node tests/js/timeline.test.js                               # play, pause, step, and scrub
 node tests/js/lesson-model.test.js                           # the lesson files, and that no result is typed in
 node tests/js/speed.test.js                                  # the speedcuber's solve, and that its reasons are true
+node tests/js/beside.test.js                                 # finding a slip, links, and splitting published solves into stages
 node tests/js/practice.test.js                               # the drills: cases, goals, crosses, and competition timing
 node tests/js/keep.test.js                                   # practice history: off until asked for, gone when turned off
 node tests/js/say.test.js                                    # the sentence for each move
@@ -215,7 +226,7 @@ own `/api/` endpoints instead, so the downloaded app solves either way. The webs
 | `crates/cube-core` | The cube: stickers, notation, pieces, solvability, the group, permutations, the lessons' derivations, the two-phase solver, last-layer recognition, and the JSON API (`api`, behind the `json` feature) |
 | `crates/cube-wasm` | The core for the browser: plain `extern "C"` functions over one length-prefixed buffer protocol |
 | `crates/cube-cli` | `cubeology`: the terminal commands and `cubeology serve` |
-| `web/` | The app (also the website): `index.html`, `tokens.css` (every color, size, and space), `app.css`, `app.js`, and the engine, guide, and lesson scripts; `scene.js`, `render.js`, `motion.js`, and `view.js` (drawing and moving the cube); `timeline.js`, `strip.js`, `say.js`, and `watch.js` (the Watch screen); `lessons/`, `lesson-model.js`, `formula.js`, and `explainer.js` (the Lessons screen); `controls.js` (the keys); `katex/` (KaTeX, which sets the formulas; MIT, its license beside it); `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes screen), and `bld.js` (blindfolded tracing) |
+| `web/` | The app (also the website): `index.html`, `tokens.css` (every color, size, and space), `app.css`, `app.js`, and the engine, guide, and lesson scripts; `scene.js`, `render.js`, `motion.js`, and `view.js` (drawing and moving the cube); `timeline.js`, `strip.js`, `say.js`, and `watch.js` (the Watch screen); `beside.js` (finding a slip, links, and the stages of a solve), `aloud.js` (reading aloud), `race.js`, `follow.js`, and `doctor.js` (their screens); `lessons/`, `lesson-model.js`, `formula.js`, and `explainer.js` (the Lessons screen); `controls.js` (the keys); `katex/` (KaTeX, which sets the formulas; MIT, its license beside it); `nxn.js` and `bigview.js` (any size), `puzzles.js` (the Other sizes screen), and `bld.js` (blindfolded tracing) |
 | `reference/` | The Python reference and the script that writes `tests/vectors/` |
 | `tests/vectors/` | Reference answers and the sourced algorithm sets |
 | `tests/js/` | Plain Node tests, nothing to install |

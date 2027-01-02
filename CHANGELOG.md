@@ -12,6 +12,12 @@ All notable changes to Cubeology are recorded here. Versions follow [Semantic Ve
 - **Train**, a screen for practice, in two tracks. **Your next move** takes someone through a first solve with hints, one
   at a time, and counts any turns that work. **Case drill**, **Name the case**, **Cross trainer**, **Look ahead**, and
   **Competition round** are for getting faster, on the screen or with a real cube. The trainer's algorithms are there too.
+- **Race three ways**, under Watch: one scramble, three ways to solve it, one turn each at a time.
+- **Follow along**, under Your cube: a solve beside the cube in your hands, one huge turn at a time, with stops to check.
+  **Find my slip** names the single wrong turn that explains a cube that came out different, or says that none does.
+- **Solve doctor**, under Your cube: your own solve split into its stages, each beside the fewest turns known for it.
+- In Watch: **turn it yourself** in the middle of a solve and the computer carries on from there, **copy a link to this
+  moment**, and **read aloud**, which uses only voices stored on the device.
 - **Practice history**, off unless you turn it on. It stays on your device, can be saved as a file, and is deleted when
   you turn it off. The README's line about keeping nothing now says so.
 - **Watch it on the big cube**, for the cube you are turning, and **Try it yourself**, for the scramble you watched.

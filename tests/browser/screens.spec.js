@@ -24,7 +24,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     test.describe(size + ', ' + colorScheme, () => {
       test.use({ viewport, colorScheme, reducedMotion: 'reduce' });
 
-      for (const name of ['watch', 'train', 'methods', 'lessons', 'perm', 'algs', 'sizes', 'sheets', 'cube', 'enter']) {
+      for (const name of ['watch', 'train', 'methods', 'lessons', 'perm', 'algs', 'sizes', 'sheets', 'cube', 'enter', 'race', 'follow', 'doctor']) {
         test(name, async ({ page }) => {
           await page.goto('/#' + name);
           await calm(page);
@@ -53,6 +53,64 @@ for (const [size, viewport] of Object.entries(SIZES)) {
           await accessible(page, 'train, ' + id);
         });
       }
+
+      test('the race, halfway', async ({ page }) => {
+        await page.goto('/#race');
+        await calm(page);
+        await page.evaluate((mix) => window.Race.show(window.CubeEngine.parse(mix)), SCRAMBLE);
+        await page.waitForFunction(() => window.Race.player);
+        await page.evaluate(() => window.Race.player.seek(25));
+        await page.waitForTimeout(400);
+        if (process.platform === 'linux') await expect(page).toHaveScreenshot(size + '-' + colorScheme + '-race-halfway.png');
+        await accessible(page, 'the race, halfway');
+      });
+
+      test('follow along: a turn, a check, and a slip', async ({ page }) => {
+        await page.goto('/#follow');
+        await calm(page);
+        await page.evaluate((mix) => window.Follow.begin({ start: window.CubeEngine.solved(), scramble: window.CubeEngine.parse(mix), method: 'lbl' }), SCRAMBLE);
+        await expect(page.locator('#follow-play')).toBeVisible();
+        const shot = async (what) => {
+          await page.evaluate(() => document.activeElement.blur());
+          await page.waitForTimeout(900);      /* past the turn that shows what to do */
+          if (process.platform === 'linux') await expect(page).toHaveScreenshot(size + '-' + colorScheme + '-follow-' + what + '.png');
+          await accessible(page, 'follow, ' + what);
+        };
+        for (let k = 0; k < 20; k++) await page.keyboard.press('ArrowRight');
+        await shot('turn');
+        await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+        await shot('check');
+        await page.evaluate(() => {
+          const C = window.CubeEngine, r = window.Follow.run;
+          let s = C.solved();
+          for (let i = 0; i < r.pos; i++) s = C.applyMove(s, i === 15 ? C.parse('B')[0] : r.t.beats[i].move);
+          window.Follow.compare(s);
+        });
+        await shot('slip');
+      });
+
+      test('the doctor, with a solve', async ({ page }) => {
+        await page.goto('/#doctor');
+        await calm(page);
+        await page.click('#doctor-example');
+        await expect(page.locator('.doctor-table')).toBeVisible();
+        await page.evaluate(() => document.activeElement.blur());
+        await page.waitForTimeout(400);
+        if (process.platform === 'linux') await expect(page).toHaveScreenshot(size + '-' + colorScheme + '-doctor-solve.png', { fullPage: true });
+        await accessible(page, 'the doctor, with a solve');
+      });
+
+      test('watch, turned by hand', async ({ page }) => {
+        await page.goto('/');
+        await calm(page);
+        await page.evaluate((mix) => window.Watch.show({ start: window.CubeEngine.solved(), scramble: window.CubeEngine.parse(mix), method: 'lbl' }), SCRAMBLE);
+        await page.evaluate(() => window.Watch.player.seek(27));
+        await page.click('#btn-watch-turn');
+        await page.keyboard.press('r');
+        await page.waitForTimeout(900);
+        if (process.platform === 'linux') await expect(page).toHaveScreenshot(size + '-' + colorScheme + '-watch-turned.png');
+        await accessible(page, 'watch, turned by hand');
+      });
 
       test('watch, at four moments', async ({ page }) => {
         await page.goto('/');

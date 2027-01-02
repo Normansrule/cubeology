@@ -46,6 +46,7 @@ jobs:
           node tests/js/lesson-model.test.js
           node tests/js/say.test.js
           node tests/js/speed.test.js
+          node tests/js/beside.test.js
           node tests/js/practice.test.js
           node tests/js/keep.test.js
 
