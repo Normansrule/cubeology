@@ -1,0 +1,537 @@
+{
+ "about": "Solves published with their stages marked, copied as written on 2027-01-02. tests/js/beside.test.js replays them and compares the stages.",
+ "solves": [
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-90-3x3-ao5.41799/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.35",
+   "scramble": "F L' B' L2 B2 D2 L2 U2 R2 F L2 B D U B' D2 U B2 U R'",
+   "inspection": "x2",
+   "stages": [
+    [
+     "cross",
+     "F D' F U' R2"
+    ],
+    [
+     "1st pair",
+     "U R'"
+    ],
+    [
+     "2nd pair",
+     "y R' U2' R"
+    ],
+    [
+     "3rd pair",
+     "U2' L U L'"
+    ],
+    [
+     "4th pair",
+     "U R U R'"
+    ],
+    [
+     "OLL",
+     "U R U R' U' R' F R F'"
+    ],
+    [
+     "PLL",
+     "U' R U' R' U' R U R D R' U' R D' R' U2 R' U2'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-51-3x3-ao5.37264/",
+   "solver": "Yiheng Wang",
+   "by": "effperm",
+   "time": "3.45",
+   "scramble": "F2 R2 D U2 B2 D L2 U' R2 U F R' F2 U' R2 D2 R F' L' F' U'",
+   "inspection": "z2",
+   "stages": [
+    [
+     "cross",
+     "D' L R D R' U D"
+    ],
+    [
+     "1st pair",
+     "L' U L"
+    ],
+    [
+     "2nd pair",
+     "R' F R F' R' F R F'"
+    ],
+    [
+     "3rd pair",
+     "y R R' R U R2' U' F R F'"
+    ],
+    [
+     "4th pair",
+     "U2' R U R'"
+    ],
+    [
+     "OLL(CP)",
+     "U2' R U R' U' R' F R F'"
+    ],
+    [
+     "EPLL",
+     "M2' U2 M2' U M2' U2 M2'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-4-03-3x3-ao5.41688/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.81",
+   "scramble": "R2 F2 R2 D' R2 B2 R2 F2 U B2 L' F2 R D' L2 B R U2 F D F",
+   "inspection": "z2 y",
+   "stages": [
+    [
+     "cross",
+     "U R' F D U2 r U' r' U D'"
+    ],
+    [
+     "1st pair",
+     "R' U' R2"
+    ],
+    [
+     "2nd pair",
+     "U R' U' R U R'"
+    ],
+    [
+     "3rd pair",
+     "L' U L2 F' L' F"
+    ],
+    [
+     "4th pair",
+     "y' L' U L2"
+    ],
+    [
+     "OLL",
+     "x U2' R' U R U' r'"
+    ],
+    [
+     "PLL",
+     "U R' U2' R U2' R' F R U R' U' R' F' R2"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-90-3x3-ao5.41797/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "4.25",
+   "scramble": "F2 R D2 L D2 F2 U2 L2 B' L' D R F2 U2 F' R' B' R2 B'",
+   "inspection": "z2",
+   "stages": [
+    [
+     "xcross",
+     "r' F' R r' U L' F y U D2"
+    ],
+    [
+     "2nd pair",
+     "R U2' R'"
+    ],
+    [
+     "3rd pair",
+     "U L U L'"
+    ],
+    [
+     "4th pair",
+     "y' U R U2' R' U2 R U' R'"
+    ],
+    [
+     "OLL",
+     "U r' R2 U R' U R U2' R' U M'"
+    ],
+    [
+     "PLL",
+     "U R U' R' U' R U R D R' U' R D' R' U2 R' U'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-4-03-3x3-ao5.41690/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.32",
+   "scramble": "D' R2 B2 R2 F2 U' B2 L2 R2 D B' L D' U L2 D' U' B L2 F' U'",
+   "inspection": "x2 y",
+   "stages": [
+    [
+     "pseudo xcross",
+     "D L D' U2 L'"
+    ],
+    [
+     "2nd pair",
+     "U' U R U' R2' U R"
+    ],
+    [
+     "3rd pair/finish cross",
+     "U2 F' r U' r'"
+    ],
+    [
+     "4th pair",
+     "U' R U2' R' U R U' R'"
+    ],
+    [
+     "OLL",
+     "r U R' U R U2' r'"
+    ],
+    [
+     "PLL",
+     "R U R' U' R' F R2 U' R' U' R U R' F'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-4-03-3x3-ao5.41687/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.57",
+   "scramble": "D2 F2 R2 U L2 U' L2 D' F2 L2 B' F' R U' F2 D' R2 D R' B U'",
+   "inspection": "y2",
+   "stages": [
+    [
+     "cross",
+     "R' D' R D2 R D"
+    ],
+    [
+     "1st pair",
+     "L' U L2 U' L'"
+    ],
+    [
+     "2nd pair",
+     "y' R U R' U' L U' L'"
+    ],
+    [
+     "3rd pair",
+     "R' U' R U' R' U R"
+    ],
+    [
+     "4th pair",
+     "U R U' R'"
+    ],
+    [
+     "OLL(CP)",
+     "r U R' U' r' R U R U' R'"
+    ],
+    [
+     "EPLL",
+     "R2' U R U R' U' R3 U' R' U R' U"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-90-3x3-ao5.41800/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "4.97",
+   "scramble": "B D2 F2 L2 D2 B2 U B2 D' L R D R2 B' U' F2 D' B' R2",
+   "inspection": "x2",
+   "stages": [
+    [
+     "pseudo xcross",
+     "U' L' U D' R2' F D U2 r U' r' D'"
+    ],
+    [
+     "2nd pair",
+     "L' U' L R' U R"
+    ],
+    [
+     "3rd pair",
+     "y' R U2' R2' U' R"
+    ],
+    [
+     "4th pair/fix cross",
+     "U' R' F R F' R U R' S' U U M' U' M S"
+    ],
+    [
+     "CLL",
+     "U' R U R' U' R' F R F'"
+    ],
+    [
+     "ELL",
+     "U' U M' U M U2 M' U M U'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-90-3x3-ao5.41796/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.83",
+   "scramble": "B D2 B' R2 B' D2 B2 R' U2 L2 F R D2 R D B U' L'",
+   "inspection": "z2 y",
+   "stages": [
+    [
+     "xcross",
+     "R D2 U' l U' l' U D"
+    ],
+    [
+     "2nd pair",
+     "R' U' R L' U' L"
+    ],
+    [
+     "3rd pair",
+     "U R' U' R2 U R'"
+    ],
+    [
+     "4th pair",
+     "U2 U' R' U R y U R U' R'"
+    ],
+    [
+     "OLL",
+     "U R U R' U R U2' R' F R U R' U' F'"
+    ],
+    [
+     "PLL",
+     "U2 R' U2' R U2' R' F R U R' U' R' F' R2 U2'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-3-90-3x3-ao5.41798/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "3.62",
+   "scramble": "R2 D F D2 R' F D' B D' F2 U2 L' F2 D2 L2 F2 U2 R2 D",
+   "inspection": "x'",
+   "stages": [
+    [
+     "xxcross",
+     "D R U R r' U2' L U y R' F2 U' R"
+    ],
+    [
+     "3rd pair",
+     "U' f R f'"
+    ],
+    [
+     "4th pair",
+     "U2 F U' F' U2 L' U' L"
+    ],
+    [
+     "OLL",
+     "U2' r U R' U' r' F R F'"
+    ],
+    [
+     "PLL",
+     "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/yiheng-wang-4-03-3x3-ao5.41689/",
+   "solver": "Yiheng Wang",
+   "by": "Stewy",
+   "time": "5.28",
+   "scramble": "R2 D2 L2 U R2 U B2 D R2 D2 R U' L2 U2 L B D B2 R' B2",
+   "inspection": "z2",
+   "stages": [
+    [
+     "cross",
+     "L D' L R U' F' D"
+    ],
+    [
+     "1st pair",
+     "U L' U' L"
+    ],
+    [
+     "2nd pair",
+     "U2 R' U R L U' L'"
+    ],
+    [
+     "3rd pair",
+     "U R U R' U2 R U' R'"
+    ],
+    [
+     "4th pair",
+     "y U R U R' U R U' R'"
+    ],
+    [
+     "OLL",
+     "U2 r' U r2 U' r2' U' r2 U r'"
+    ],
+    [
+     "PLL",
+     "U2' x R2' D2 R U R' D2 R U' R"
+    ]
+   ]
+  },
+  {
+   "url": "https://ruwix.com/blog/yiheng-wang-3_08-rubiks-cube-single-world-record/",
+   "solver": "Yiheng Wang",
+   "by": "Ruwix",
+   "time": "3.08",
+   "scramble": "U2R'D2RB2D2B2R2BFUFR2B2RF'L2F2L",
+   "inspection": "z' y",
+   "stages": [
+    [
+     "cross",
+     "U' D' r R' D U' R' U' D"
+    ],
+    [
+     "1st pair",
+     "R U R'"
+    ],
+    [
+     "2nd pair",
+     "L U L' U' L U L2'"
+    ],
+    [
+     "3rd pair",
+     "U' L"
+    ],
+    [
+     "4th pair",
+     "U2 R' U R U' R' U R"
+    ],
+    [
+     "U PERM",
+     "U' R' U R' U' R3 U' R' U R U R' U' U R' U'"
+    ]
+   ]
+  },
+  {
+   "url": "https://ruwix.com/blog/xuanyi-geng-3_05-rubiks-cube-record-single/",
+   "solver": "Xuanyi Geng",
+   "by": "Ruwix",
+   "time": "3.05",
+   "scramble": "R2D2R2D2U'F2DL2B2R'DRB2U2LR2DU2FR2",
+   "inspection": "x2",
+   "stages": [
+    [
+     "cross",
+     "l2 F L' U' R"
+    ],
+    [
+     "1st pair",
+     "U R' U2' R"
+    ],
+    [
+     "2nd pair",
+     "U L U' L'"
+    ],
+    [
+     "3rd pair",
+     "U L' U' L"
+    ],
+    [
+     "4th pair",
+     "R U2' R' U' R U R'"
+    ],
+    [
+     "ZBLL",
+     "F R' F' r U R U' r' U"
+    ]
+   ]
+  },
+  {
+   "url": "https://www.speedsolving.com/reconstructions/microchado-3x3-single.37254/",
+   "solver": "Yiheng Wang",
+   "by": "1973486",
+   "time": "2.77",
+   "scramble": "D B2 L2 D2 L F R' B L' F' D2 B2 L B' L R' D'",
+   "inspection": "x",
+   "stages": [
+    [
+     "xxcross",
+     "U' r' B' R2 U R' u' R2'"
+    ],
+    [
+     "3rd/4th pairs",
+     "U2 L' U' L R"
+    ],
+    [
+     "OLL",
+     "U' F R U R' U' R U R' U' F'"
+    ],
+    [
+     "PLL",
+     "U l' U R' D2 R U' R' D2 R2"
+    ]
+   ]
+  },
+  {
+   "url": "https://ruwix.com/blog/first-sub-3-rubiks-cube-record-teodor-zajder-2_76/",
+   "solver": "Teodor Zajder",
+   "by": "Ruwix",
+   "time": "2.76",
+   "scramble": "LBR2B'R2U2FDR2UR2F2D2RUBL2",
+   "inspection": "x'",
+   "stages": [
+    [
+     "XXXCross",
+     "r' U F U' r U' r' U2 r' U r"
+    ],
+    [
+     "4th pair",
+     "R U2' R2' U' R U R U2' R'"
+    ],
+    [
+     "ZBLL",
+     "U' F' r U R' U' r' F R"
+    ]
+   ]
+  },
+  {
+   "url": "https://ruwix.com/blog/yusheng-du-record-347/",
+   "solver": "Yusheng Du",
+   "by": "Ruwix",
+   "time": "3.47",
+   "scramble": "FU2L2B2F'UL2UR2D2L'BL2B'R2U2",
+   "inspection": "z y",
+   "stages": [
+    [
+     "xxcross",
+     "U R2 U' F' L F' U' L'"
+    ],
+    [
+     "3rd pair",
+     "U' R U R2 U R"
+    ],
+    [
+     "4th pair",
+     "U2 R' U R"
+    ],
+    [
+     "OLL(CP)",
+     "U R' U' R U' R' U2 R"
+    ],
+    [
+     "AUF",
+     "U"
+    ]
+   ]
+  },
+  {
+   "url": "https://ruwix.com/blog/feliks-zemdegs-rubiks-cube-record-422/",
+   "solver": "Feliks Zemdegs",
+   "by": "Ruwix",
+   "time": "4.22",
+   "scramble": "L U2 D R' F2 R2 L2 U R' F' D2 F2 D2 B U L2 B2",
+   "inspection": "",
+   "stages": [
+    [
+     "X-Cross",
+     "F' R' D' R y R U' R' u'"
+    ],
+    [
+     "F2L-2",
+     "U' R U R'"
+    ],
+    [
+     "F2L-3",
+     "y' L' U2' L U' L' U L"
+    ],
+    [
+     "F2L-4",
+     "d U R' U' R U R' U' R"
+    ],
+    [
+     "LL",
+     "U' R U2 R2 F R F' R U2 R'"
+    ]
+   ]
+  }
+ ]
+}

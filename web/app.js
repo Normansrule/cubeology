@@ -44,7 +44,7 @@
   /* ===================== the screens ===================== */
   /* Five areas, each with one or more screens. A screen is its name after the #, so links, bookmarks, and the browser's
      Back button all work; the names the first version used still open the same screens. */
-  var AREAS = { watch: ['watch'], train: ['train'], learn: ['methods', 'lessons', 'perm'], library: ['algs', 'sizes', 'sheets'], yours: ['cube', 'enter'] };
+  var AREAS = { watch: ['watch', 'race'], train: ['train'], learn: ['methods', 'lessons', 'perm'], library: ['algs', 'sizes', 'sheets'], yours: ['cube', 'enter', 'follow', 'doctor'] };
   var screen = '';
   function areaOf(name) { return Object.keys(AREAS).filter(function (a) { return AREAS[a].indexOf(name) >= 0; })[0]; }
   function currentTab() { return screen; }
@@ -63,6 +63,9 @@
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (name === 'cube') view.draw();
+    /* on a narrow screen the row of pages scrolls, so bring this one into it */
+    var on = document.querySelector('.pages a[aria-current]'), row = on && on.parentNode;
+    if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
     document.dispatchEvent(new CustomEvent('cubeology:tab', { detail: name }));
   }
   function showTab(name) {
@@ -119,6 +122,7 @@
     showSolved(C.isSolved(view.state));
     recognizeId++;                 /* an answer about an earlier position is out of date */
     if (engineReady()) clear($('ll-readout'));
+    if (log && tag && (tag.source === 'user' || tag.source === 'undo')) { log.moves.push(m); log.times.push(performance.now()); }
     if (tag && tag.source === 'user') {
       turnsMade++;
       $('move-count').textContent = String(turnsMade);
@@ -129,8 +133,12 @@
     if (solved && timer.tick) {
       stopTimer();
       setStatus('Solved in ' + fmtTime(timer.stop - timer.start) + ' and ' + plural(turnsMade, 'turn', 'turns') + '.');
+      if (lastSolve()) $('btn-solve-doctor').hidden = false;
     }
   }
+  /* the person's own turns since the last scramble, for the solve doctor: kept in memory and gone with the page */
+  var log = null;
+  function lastSolve() { return log && log.moves.length && C.apply(log.start, log.moves).join('') === view.state.join('') ? log : null; }
   function idle() {
     var solved = C.isSolved(view.state);
     showSolved(solved);
@@ -203,6 +211,8 @@
     turnsMade = 0;
     $('move-count').textContent = '0';
     resetTimer();
+    log = { start: C.apply(view.state, moves), scramble: C.isSolved(view.state) ? moves : [], moves: [], times: [] };
+    $('btn-solve-doctor').hidden = true;
     view.play(moves, { source: 'scramble', fast: true });
     timer.armed = true;
     setStatus(note);
@@ -459,6 +469,8 @@
     view.flush(); closeSolution();
     view.setState(state); net.update(view.state);
     undoStack = []; turnsMade = 0; $('move-count').textContent = '0'; resetTimer();
+    log = { start: state.slice(), scramble: [], moves: [], times: [] };
+    $('btn-solve-doctor').hidden = true;
     timer.armed = true;
     setStatus('Your turn. The timer starts with your first move.');
     idle();
@@ -974,6 +986,27 @@
     if (!engineReady()) { go(); return; }
     checkEditor().then(function (a) { if (a && a.solvable) go(); });
   });
+  $('btn-edit-follow').addEventListener('click', function () {
+    var go = function () { window.Follow.begin({ start: editState.slice(), scramble: null, method: $('follow-method').value }); };
+    if (!engineReady()) { go(); return; }
+    checkEditor().then(function (a) { if (a && a.solvable) go(); });
+  });
+  /* another screen asks for a cube to be painted: {text, go, onGo(stickers), back, onBack()}; state null keeps what is there */
+  var wanted = null;
+  function paintCube(state, o) {
+    if (state) editState = state.slice();
+    showTab('enter');
+    paintEditor(); clear($('verdict')); $('verdict').className = 'verdict';
+    wanted = o;
+    $('enter-for-text').textContent = o.text;
+    $('enter-for-go').textContent = o.go; $('enter-for-back').textContent = o.back;
+    $('enter-for').hidden = false; $('btn-edit-follow').hidden = true;
+    moveFocus(0);
+  }
+  function unwant() { var o = wanted; wanted = null; $('enter-for').hidden = true; $('btn-edit-follow').hidden = false; return o; }
+  $('enter-for-go').addEventListener('click', function () { unwant().onGo(editState.slice()); });
+  $('enter-for-back').addEventListener('click', function () { unwant().onBack(); });
+  document.addEventListener('cubeology:tab', function (e) { if (e.detail !== 'enter' && wanted) unwant(); });
   $('btn-edit-copy').addEventListener('click', function () { view.flush(); editState = view.state.slice(); paintEditor(); setVerdict('note', 'Copied the cube on screen. Check it, or change stickers first.'); });
   $('btn-edit-clear').addEventListener('click', function () { editState = C.solved(); paintEditor(); setVerdict('note', 'Back to solved. Paint the stickers to match your cube.'); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-break]'), function (b) {
@@ -1043,5 +1076,5 @@
 
   window.CubeologyApp = { showOnCube: showOnCube, chips: chips, el: h, plural: plural,
     cases: function () { return vectors && { oll: vectors.oll.cases, pll: vectors.pll.cases }; }, view: view, engineReady: engineReady, vectorsReady: vectorsReady, library: library, showTab: showTab, current: currentTab,
-    tick: function () { if (sound.on) sound.click(); }, randomTurns: randomTurns, seed: seed, tryIt: tryIt, setShapes: setShapes };
+    tick: function () { if (sound.on) sound.click(); }, randomTurns: randomTurns, seed: seed, tryIt: tryIt, paintCube: paintCube, lastSolve: lastSolve, setShapes: setShapes };
 })();

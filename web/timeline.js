@@ -34,8 +34,9 @@
     };
   }
 
-  /* opts: view {hold(state, move, fraction), crossfade()}, onChange(player), hold(segment) -> milliseconds to wait before
-     that segment's first move while playing, dress(state, segment) -> the state to draw in place of the real one, and
+  /* opts: view {hold(state, move, fraction, beat), crossfade()}, onChange(player), hold(segment) -> milliseconds to wait
+     before that segment's first move while playing (Infinity: until release()), at: the beat to begin on, pace(beat,
+     speed) -> milliseconds for a beat in place of the usual, dress(state, segment) -> the state to draw in place of the real one, and
      for the tests reduced() and clock {now, ask, cancel}. */
   function player(timeline, opts) {
     var dress = opts.dress || function (state) { return state; };
@@ -70,6 +71,9 @@
         var g = goal(), s = timeline.segmentAt(g), at = timeline.startOf(s), i = timeline.segments.indexOf(s);
         seek(g > at || i === 0 ? at : timeline.startOf(timeline.segments[i - 1]));
       },
+      /* stop here and now, finishing whatever is turning; answers where that is */
+      land: function () { self.playing = false; settle(); changed(); return self.pos; },
+      release: function () { if (act && act.kind === 'hold') act.until = 0; },
       setSpeed: function (name) { if (SPEEDS[name]) { self.speed = name; changed(); } },
       dispose: function () { gone = true; self.playing = false; act = null; if (frame !== null) clock.cancel(frame); frame = null; }
     };
@@ -78,12 +82,12 @@
     function wake() { if (frame === null && !gone) frame = clock.ask(tick); }
     function show(x) {
       var at = Math.max(0, Math.min(timeline.length, x)), k = Math.floor(at), beat = timeline.beats[k];
-      view.hold(dress(timeline.stateAt(k), timeline.segmentAt(k)), beat ? beat.move : null, beat ? at - k : 0);
+      view.hold(dress(timeline.stateAt(k), timeline.segmentAt(k)), beat ? beat.move : null, beat ? at - k : 0, k);
     }
     /* one beat, turned by a share of its way: the same layer even while the spring is a touch past the end */
     function showTurn(a, share) {
       var k = Math.min(a.from, a.to), beat = timeline.beats[k];
-      view.hold(dress(timeline.stateAt(k), beat.segment), beat.move, beat.move ? (a.to > a.from ? share : 1 - share) : 0);
+      view.hold(dress(timeline.stateAt(k), beat.segment), beat.move, beat.move ? (a.to > a.from ? share : 1 - share) : 0, k);
     }
     function rest() { act = null; self.mode = 'rest'; changed(); }
     /* where we will be once whatever is moving has stopped */
@@ -91,6 +95,7 @@
     function settle() { if (act && act.to !== undefined) { self.pos = act.to; show(self.pos); } act = null; self.mode = 'rest'; }
 
     function pace(beat) {
+      if (opts.pace) return opts.pace(beat, SPEEDS[self.speed]);
       if (!beat.move) return beat.segment.ms || 1000;
       var ms = SPEEDS[self.speed];
       if (beat.segment.kind === 'scramble') ms = Math.min(ms, SCRAMBLE);
@@ -167,7 +172,8 @@
       if (self.playing) advance(); else changed();
     }
 
-    show(0);
+    self.pos = timeline.clamp(opts.at || 0);
+    show(self.pos);
     return self;
   }
 
