@@ -14,7 +14,8 @@ Only the latest release receives fixes.
 
 - **The website** loads only its own files. Its Content-Security-Policy allows scripts, styles, images, the worker, and
   connections from its own origin only (plus `'wasm-unsafe-eval'` so the WebAssembly can compile), and nothing
-  else: no outside fonts, scripts, analytics, or trackers. It stores nothing and sends nothing anywhere.
+  else: no outside fonts, scripts, analytics, or trackers. It sends nothing anywhere. It
+  stores nothing either, unless you turn on practice history, which is kept in your own browser until you turn it off.
 - **`cubeology serve`** listens on 127.0.0.1 only, so other machines on the network cannot reach it. It answers only
   requests whose Host is `127.0.0.1:PORT` or `localhost:PORT`, which blocks DNS-rebinding attacks from other sites. Its
   `/api/` endpoints accept only `application/json` POSTs with no foreign `Origin` and no cross-site fetch metadata,

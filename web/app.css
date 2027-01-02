@@ -156,7 +156,8 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
 .watch-controls button { min-width: 5rem; font-weight: 550; }
 .watch-count { color: var(--quiet); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
 .option { display: inline-flex; align-items: center; gap: 0.45rem; margin-right: 0.4rem; color: var(--quiet); }
-.option select { color: var(--ink); }
+.option select { color: var(--ink); min-width: 0; max-width: 100%; }
+.drill-desk .option, .drill-desk .watch-options { min-width: 0; max-width: 100%; }
 .watch-deck { display: contents; }
 @media (min-width: 1100px) {
   .watch-desk.running { grid-template-columns: auto minmax(0, 1fr); }
@@ -208,10 +209,66 @@ button.big { font-size: var(--t-lead); padding: 0.75rem 1.5rem; }
 }
 
 /* ---------- train ---------- */
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin: 0 0 1.75rem; }
-.way { display: grid; gap: 0.3rem; padding: 1.1rem 1.3rem; background: var(--stage); border-radius: var(--r-stage); color: var(--ink); text-decoration: none; }
+.tracks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 2.5rem; margin: 0 0 1.75rem; }
+.ways { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.9rem; }
+.ways li { display: grid; }
+.way { display: grid; align-content: start; gap: 0.3rem; padding: 1.1rem 1.3rem; background: var(--stage); border-radius: var(--r-stage); color: var(--ink); text-decoration: none; }
 .way strong { font-size: var(--t-lead); }
 .way:hover strong { text-decoration: underline; }
+/* a drill has a picture beside its words */
+.way.drawn { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.way-words { display: grid; gap: 0.3rem; }
+.way .case-diagram { width: 4.25rem; height: 4.25rem; }
+.way-clock { font-size: 2.75rem; font-weight: 300; line-height: 1; letter-spacing: -0.03em; text-align: center; }
+/* a way to another screen, beside the drills that are here */
+.elsewhere .way { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.way-closed { color: var(--quiet); font-style: italic; }
+.keep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1rem 0 0.4rem; margin: 0 0 1.75rem; }
+.keep p { margin: 0 0 0.5rem; }
+.keep input { width: 1.4rem; height: 1.4rem; min-height: 0; vertical-align: -0.3rem; margin: 0 0.4rem 0 0; accent-color: var(--accent); }
+
+.drill { display: flex; flex-direction: column; gap: 0.6rem; height: calc(100vh - 6.2rem); height: calc(100dvh - 6.2rem); min-height: 37rem; }
+.drill[hidden] { display: none; }
+[data-screen="train"] main { padding-top: 0.4rem; }
+.drill-caption { justify-content: safe center; }
+.drill-clock { font-size: var(--t-clock); line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0 0 0.6rem; }
+.drill-choices button { display: inline-flex; align-items: center; gap: 0.6rem; }
+.drill-choices kbd { background: transparent; }
+@media (hover: none) and (pointer: coarse) { .drill-choices kbd { display: none; } }
+.drill-choices button { min-height: 2.75rem; }
+.drill-choices.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 30rem; }
+.drill-choices.answers button { text-align: left; font-weight: 600; }
+.drill-tiles { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 6px; margin: -6px -6px 0.8rem; }
+.drill-tiles .done { background: color-mix(in srgb, var(--tile) 35%, var(--stage)); color: var(--ink); border-color: transparent; }
+.drill-label { color: var(--quiet); margin: 0 0 0.5rem; }
+.drill-caption .notation { margin: 0 0 1rem; max-width: 26rem; }
+.drill-caption .btn-keys, .drill-caption .hint:empty { display: none; }
+.drill-desk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.5rem; background: var(--panel); border-radius: var(--r-stage); padding: 0.8rem 1.5rem; }
+.drill-desk [hidden] { display: none; }
+.drill-desk .drill-pad { margin: 0; max-width: none; grid-template-columns: repeat(9, 2.75rem); }
+.drill .btn-keys { margin-left: auto; }
+.hold { width: 100%; max-width: 26rem; min-height: 7rem; font-size: var(--t-lead); border-radius: var(--r-stage); margin-bottom: 1rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hold.down { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.scores { padding: 0; margin: 0; list-style: none; display: grid; gap: 0.2rem; max-width: 26rem; counter-reset: solve; }
+.scores li { display: flex; gap: 0.8rem; align-items: baseline; counter-increment: solve; }
+.scores li::before { content: counter(solve); color: var(--quiet); width: 1rem; }
+.scores strong { min-width: 5rem; font-variant-numeric: tabular-nums; }
+.scores span { color: var(--quiet); }
+@media (max-width: 760px) {
+  .tracks { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .drill { height: auto; min-height: 0; gap: 0; margin: 0 -1.75rem; }
+  .drill .explain-top { padding: 0 1rem 0.4rem; }
+  .drill .explain-top h1 { order: 0; flex: 1; text-align: right; }
+  .drill .explain-top a { flex: none; }
+  /* the cube stays in sight while the words and buttons scroll under it */
+  .drill .watch-stage { overflow: visible; }
+  .drill .watch-stage canvas { position: sticky; top: 0; z-index: 1; background: var(--stage); }
+  .drill-caption { min-height: 0; padding-top: 0.6rem; }
+  .drill-clock { font-size: 3.5rem; }
+  .drill-desk { border-radius: 0; padding: 0.8rem 1rem 1rem; }
+  .drill-desk .drill-pad { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .drill { margin: 0 -0.8rem; } }
 
 /* ---------- the cube screen ---------- */
 .play { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); gap: 1.5rem; align-items: start; }

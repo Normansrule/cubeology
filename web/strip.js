@@ -15,6 +15,9 @@
   }
   function faceClass(move) { return 'f-' + (FACES.indexOf(move.base) >= 0 ? move.base : 'other'); }
 
+  /* turning the whole cube is a tile but not a move */
+  function counts(beat) { return !!beat.move && beat.segment.kind === 'solve' && 'xyz'.indexOf(beat.move.base) < 0; }
+
   /* Fills `place` with the strip of a timeline, driving a player. {update(), dispose()}
      opts: label, and describe(pos), what a screen reader hears at a position */
   function mount(place, timeline, player, opts) {
@@ -39,7 +42,7 @@
         groups.push(g);
       }
       g.count++;
-      if (beat.segment.kind === 'solve') moves++;
+      if (counts(beat)) moves++;
       /* a step to read and not to turn is a hollow tile */
       if (!beat.move) { tiles.push(el('i', 'line', g.row)); cards.push(null); return; }
       tiles.push(el('i', faceClass(beat.move), g.row));
@@ -66,8 +69,8 @@
       if (s.kind === 'scramble') return 'Scramble, turn ' + (pos - timeline.startOf(s) + 1) + ' of ' + s.moves.length + ', ' + beat.move;
       if (!beat.move) return 'Before the first move';
       var n = 0;
-      for (var k = 0; k <= pos; k++) if (timeline.beats[k].move && timeline.beats[k].segment.kind === 'solve') n++;
-      return 'Move ' + n + ' of ' + moves + ', ' + beat.move + ', ' + s.stage + ', step ' + (solving.indexOf(s) + 1) + ' of ' + solving.length;
+      for (var k = 0; k <= pos; k++) if (counts(timeline.beats[k])) n++;
+      return (counts(beat) ? 'Move ' + n + ' of ' + moves : 'Turn the whole cube') + ', ' + beat.move + ', ' + s.stage + ', step ' + (solving.indexOf(s) + 1) + ' of ' + solving.length;
     }
     function update() {
       var pos = player.pos, from = shown === null ? 0 : Math.min(shown, pos), to = shown === null ? timeline.length : Math.max(shown, pos);

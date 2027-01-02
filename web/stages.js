@@ -44,7 +44,7 @@
   function SCube(s) { this.s = s; }
   SCube.prototype.clone = function () { return new SCube(this.s.slice()); };
   SCube.prototype.move = function (m) {
-    var p = PERM[m], next = this.s.slice();
+    var p = PERM[m] || (PERM[m] = C.stickerPerm(C.parse(m))), next = this.s.slice();
     for (var i = 0; i < 54; i++) next[p[i]] = this.s[i];
     this.s = next;
     return this;
@@ -136,6 +136,81 @@
     var idx = 0, mul = 1;
     for (var i = 0; i < k; i++) { idx += curOS(cube, CROSS_HOMES[i]) * mul; mul *= 24; }
     return idx;
+  }
+
+  /* The whole cross at once, for speed.js. How far a cube is from having it (0 to 8 turns), up to cap different shortest
+     ways there, and how many positions are at each distance. */
+  function crossDistance(state) {
+    var cube = fromState(state);
+    return cube && buildCrossTables()[3][crossIndex(cube, 4)];
+  }
+  function crossBest(state, cap) {
+    var cube = fromState(state), T = buildCrossTables()[3], out = [];
+    if (!cube) return null;
+    (function go(c, left, way) {
+      if (out.length >= cap) return;
+      if (!left) { out.push(way); return; }
+      var last = way.length ? MOVES.indexOf(way[way.length - 1]) : -1, lastFace = last < 0 ? -1 : Math.floor(last / 3);
+      for (var m = 0; m < 18 && out.length < cap; m++) {
+        var face = Math.floor(m / 3);
+        /* MOVES goes U D, L R, F B, so opposite faces are neighbors; one order of the two is enough */
+        if (face === lastFace || (face === lastFace - 1 && lastFace % 2 === 1)) continue;
+        var next = c.clone().move(MOVES[m]);
+        if (T[crossIndex(next, 4)] === left - 1) go(next, left - 1, way.concat(MOVES[m]));
+      }
+    })(cube, T[crossIndex(cube, 4)], []);
+    return out;
+  }
+  var CROSS_COUNTS = null;
+  function crossCounts() {
+    if (!CROSS_COUNTS) {
+      CROSS_COUNTS = [];
+      buildCrossTables()[3].forEach(function (d) { if (d < 255) CROSS_COUNTS[d] = (CROSS_COUNTS[d] || 0) + 1; });
+    }
+    return CROSS_COUNTS;
+  }
+
+  /* A cube whose cross takes exactly `turns` turns: every such cross as likely as the next, and every other piece dealt
+     out at random in a way a real cube allows. random() is like Math.random. */
+  function crossCube(turns, random) {
+    function below(n) { return Math.min(n - 1, Math.floor(random() * n)); }
+    var T = buildCrossTables()[3], n = 0, i, k;
+    for (i = 0; i < T.length; i++) if (T[i] === turns) n++;
+    if (!n) return null;
+    for (i = 0, k = below(n); T[i] !== turns || k-- > 0; i++);
+    var home = C.solved(), out = C.solved(), fixed = {}, taken = {};
+    CROSS_HOMES.forEach(function (h) {
+      var code = i % 24, q = EDGE_POS[code >> 1];
+      i = (i - code) / 24;
+      var from = SIDX[pkey(h) * 6 + EDGE_DIRS[EPI[pkey(h)]][0]], to = SIDX[pkey(q) * 6 + EDGE_DIRS[code >> 1][code & 1]], piece, slot;
+      C.EDGE_FACELETS.forEach(function (f, j) { if (f.indexOf(from) >= 0) piece = j; if (f.indexOf(to) >= 0) slot = j; });
+      taken[piece] = true;
+      fixed[slot] = { piece: piece, turn: (C.EDGE_FACELETS[slot].indexOf(to) + 2 - C.EDGE_FACELETS[piece].indexOf(from)) % 2 };
+    });
+    function shuffled(list) {
+      var a = list.slice();
+      for (var m = a.length - 1; m > 0; m--) { var j = below(m + 1), t = a[m]; a[m] = a[j]; a[j] = t; }
+      return a;
+    }
+    function odd(a) { return a.reduce(function (sum, x, m) { return sum + a.slice(m + 1).filter(function (y) { return y < x; }).length; }, 0) % 2; }
+    var free = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(function (p) { return !taken[p]; });
+    var corners = shuffled([0, 1, 2, 3, 4, 5, 6, 7]), rest = shuffled(free);
+    function edges() { var q = rest.slice(); return C.EDGE_FACELETS.map(function (_, m) { return fixed[m] ? fixed[m].piece : q.shift(); }); }
+    /* corners and edges are both an even shuffle or both an odd one, so an unlucky deal swaps two edges */
+    if (odd(corners) !== odd(edges())) { var t = rest[0]; rest[0] = rest[1]; rest[1] = t; }
+    /* the turns of the pieces in place add up to a whole number of times round, so the last free one has no choice */
+    function deal(slots, pieces, known) {
+      var ways = slots[0].length, sum = 0, open = [];
+      var turns = pieces.map(function (_, m) { var w = known[m] ? known[m].turn : below(ways); if (!known[m]) open.push(m); sum += w; return w; });
+      var last = open[open.length - 1];
+      turns[last] = (turns[last] + ways - sum % ways) % ways;
+      pieces.forEach(function (piece, m) {
+        for (var f = 0; f < ways; f++) out[slots[m][(f + turns[m]) % ways]] = home[slots[piece][f]];
+      });
+    }
+    deal(C.CORNER_FACELETS, corners, {});
+    deal(C.EDGE_FACELETS, edges(), fixed);
+    return out;
   }
 
   /* ---------- helpers shared by the later stages ---------- */
@@ -492,7 +567,7 @@
 
   var API = {
     solve: solve, ALG: ALG, inverseOf: function (s) { return invSeq(s.split(' ')).join(' '); },
-    fromState: fromState, CROSS_HOMES: CROSS_HOMES, MIDSLOT: MIDSLOT, UEDGE: UEDGE, UCORNER: UCORNER
+    fromState: fromState, crossDistance: crossDistance, crossBest: crossBest, crossCounts: crossCounts, crossCube: crossCube, CROSS_HOMES: CROSS_HOMES, MIDSLOT: MIDSLOT, UEDGE: UEDGE, UCORNER: UCORNER
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.CubeStages = API;

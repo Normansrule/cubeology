@@ -36,6 +36,7 @@
     this.zoom = opts.zoom || 1.2;
     this.queue = []; this.anim = null; this.held = null; this.camera = null; this.fading = null;
     this.lit = null; this.dim = 0; this.lighting = null; this.marks = false;
+    this.locked = false;         /* a drill that asks what can be seen from here holds the view still */
     this.speed = 180;            /* milliseconds for a quarter turn; 0 is instant */
     this.onMoveDone = opts.onMoveDone || function () {};
     this.onIdle = opts.onIdle || function () {};
@@ -45,6 +46,7 @@
     var self = this, drag = null;
     this.tick = function (now) { self.frame = null; self.advance(now); };
     canvas.addEventListener('pointerdown', function (e) {
+      if (self.locked) return;
       drag = { x: e.clientX, y: e.clientY, yaw: self.yaw, pitch: self.pitch };
       self.camera = null;
       canvas.setPointerCapture(e.pointerId);
@@ -78,7 +80,7 @@
     this.home = { yaw: this.yaw, pitch: this.pitch };
     this.draw();
   };
-  TurnView.prototype.spin = function (dyaw, dpitch) { this.camera = null; this.look(this.yaw + dyaw, this.pitch + dpitch); };
+  TurnView.prototype.spin = function (dyaw, dpitch) { if (this.locked) return; this.camera = null; this.look(this.yaw + dyaw, this.pitch + dpitch); };
   TurnView.prototype.resetView = function () { this.home = { yaw: HOME.yaw, pitch: HOME.pitch }; this.moveCamera(this.home); };
   /* lean until every named piece can be seen (cube.js states only); null goes back to the person's own view */
   TurnView.prototype.lookAt = function (pieces) { this.moveCamera(root.Scene.leanFor(this.state, pieces, this.home)); };

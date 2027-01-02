@@ -40,7 +40,7 @@
   function follow(before, after, piece) {
     var from = find(before, piece), to = find(after, piece);
     if (!from || !to) return '';
-    var what = 'The ' + list(sorted(piece.split(''), SHOW).map(function (l) { return COLOR[l]; })) + (piece.length === 3 ? ' corner' : ' edge');
+    var what = 'T' + named(piece).slice(1);
     if (from === to) return ' ' + what + ' stays where it is.';
     return ' ' + what + ' goes from ' + place(from) + ' to ' + place(to) + arrival(after, to) + '.';
   }
@@ -55,6 +55,11 @@
       ' ' + n + ' of the ' + pieces.length + ' lit pieces ' + (n === 1 ? 'moves.' : 'move.')));
   }
 
-  var API = { move: say };
+  /* where a piece is, in words: "top front right" */
+  function where(state, piece) { var at = find(state, piece); return at ? place(at) : ''; }
+  /* a piece in words: "the white and blue edge" */
+  function named(piece) { return 'the ' + list(sorted(piece.split(''), SHOW).map(function (l) { return COLOR[l]; })) + (piece.length === 3 ? ' corner' : ' edge'); }
+
+  var API = { move: say, place: where, piece: named };
   if (node) module.exports = API; else root.Say = API;
 })(typeof window !== 'undefined' ? window : this);

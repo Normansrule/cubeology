@@ -9,7 +9,8 @@
 
   var METHODS = {
     lbl: { short: 'layer by layer', next: 'Next, layer by layer: the way most people learn first.' },
-    cfop: { short: 'by CFOP', next: 'Next, CFOP: cross, first two layers, orientation, permutation. It is the way most speedcubers solve.' },
+    speed: { short: 'the speedcuber way', next: 'Next, the speedcuber way, CFOP (cross, first two layers, orientation, permutation): the cross in one go, the quickest pair each time, and one algorithm for each half of the last layer.' },
+    cfop: { short: 'by CFOP for learners', next: 'Next, CFOP (cross, first two layers, orientation, permutation) with only a few algorithms to know, so it takes more moves.' },
     short: { short: 'the shortest way I can find', next: 'Next, the shortest way I can find. A person could not see these moves coming.' }
   };
   /* milliseconds to look at the lit piece before its moves begin, by speed */
@@ -53,6 +54,7 @@
   function show(o) {
     var id = ++asked, mixed = o.scramble ? C.apply(o.start, o.scramble) : o.start, how = METHODS[o.method] ? o.method : 'lbl';
     stop();
+    if (how === 'speed' && !APP.library()) { open(o, 'cfop', staged(mixed, 'cfop'), 'The list of algorithms did not load, so this is the learner’s version.'); return; }
     if (how !== 'short') { open(o, how, staged(mixed, how)); return; }
     if (!APP.engineReady()) { open(o, 'lbl', staged(mixed, 'lbl'), 'The shortest way needs the solving engine, which is not loaded, so this is layer by layer.'); return; }
     B.ask('solve', { facelets: mixed.join('') }).then(function (a) {
@@ -66,7 +68,7 @@
     });
   }
   function staged(state, how) {
-    var r = S.solve(state, how);
+    var r = how === 'speed' ? root.Speed.solve(state, APP.library()) : S.solve(state, how);
     if (!r.ok) return null;
     return r.steps.map(function (s, i) {
       return { id: how + i, kind: 'solve', stage: s.stage, title: s.head, why: s.say, more: s.why, moves: C.parse(s.moves.join(' ')), pieces: s.pieces };
@@ -80,7 +82,7 @@
       return;
     }
     if (!steps.length) { choices('start'); view.setState(o.start); say('', 'It is already solved', 'Scramble it first, and there will be something to watch.'); return; }
-    var segments = [], total = steps.reduce(function (n, s) { return n + s.moves.length; }, 0);
+    var segments = [], total = steps.reduce(function (n, s) { return n + C.length(s.moves); }, 0);      /* turning the whole cube is not a move */
     if (o.scramble && o.scramble.length) {
       segments.push({
         id: 'scramble', kind: 'scramble', stage: 'Scramble', moves: o.scramble, pieces: null,
@@ -125,6 +127,7 @@
   }
 
   /* ---------- the caption, the light, and the view follow the player ---------- */
+  function turns(move) { return !!move && C.length([move]) === 1; }
   function follow(p) {
     if (!now || p !== now.player) return;
     var t = now.timeline, end = p.pos >= t.length, seg = t.segmentAt(p.pos), k = now.steps.indexOf(seg);
@@ -138,9 +141,9 @@
     $('watch-back').disabled = p.pos === 0;
     $('watch-next').disabled = end;
     var at = Math.min(p.pos, t.length - 1), beat = t.beats[at], done = 0;
-    for (var i = 0; i < p.pos; i++) if (t.beats[i].move && t.beats[i].segment.kind === 'solve') done++;
+    for (var i = 0; i < p.pos; i++) if (t.beats[i].segment.kind === 'solve' && turns(t.beats[i].move)) done++;
     $('watch-count').textContent = seg.kind === 'scramble' && !end ? 'Scramble turn ' + (p.pos + 1) + ' of ' + seg.moves.length :
-      (beat.move && !end ? 'Move ' + (done + 1) + ' of ' + now.total : (end ? 'All ' + now.total + ' moves done' : plural(now.total, 'move', 'moves') + ' to go'));
+      (beat.move && !end ? (!turns(beat.move) ? 'Turn the whole cube' : 'Move ' + (done + 1) + ' of ' + now.total) : (end ? 'All ' + now.total + ' moves done' : plural(now.total, 'move', 'moves') + ' to go'));
 
     var key = end ? 'end' : seg.id;
     if (key !== captioned && p.mode !== 'scrub' || captioned === null) {

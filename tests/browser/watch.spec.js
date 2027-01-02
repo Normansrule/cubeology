@@ -17,7 +17,7 @@ const rested = (page, at) => page.waitForFunction((k) => window.Watch.player.mod
 test('one press scrambles the cube and solves it', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/');
-  await page.selectOption('#watch-method', 'cfop');
+  await page.selectOption('#watch-method', 'speed');
   await page.selectOption('#watch-speed', 'fast');
   await play(page);
   await expect(page.locator('#watch-head')).toHaveText(/^Scrambling with \d+ turns$/);
@@ -161,4 +161,45 @@ test('try it yourself hands over the same scramble', async ({ page }) => {
   await page.getByRole('button', { name: 'Try it yourself' }).click();
   await expect(page).toHaveURL(/#cube$/);
   expect(await page.evaluate(() => window.CubeologyApp.view.state.join(''))).toBe(scrambled);
+});
+
+/* a cube whose last step is the Ab case, whose algorithm turns the whole cube part way */
+const AB = "x R2 D2 R U R' D2 R U' R x'";
+test('the speedcuber way plays to a solved cube, and does not count turning the whole cube', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.CubeologyApp.library());
+  const total = await page.evaluate((alg) => {
+    const C = window.CubeEngine;
+    window.Watch.show({ start: C.apply(C.solved(), C.format(C.inverse(C.parse(alg)))), method: 'speed' });
+    return C.length(window.Watch.timeline.beats.filter((b) => b.move && b.segment.kind === 'solve').map((b) => b.move));
+  }, AB);
+  const all = await page.evaluate(() => window.Watch.timeline.beats.filter((b) => b.move).length);
+  expect(all).toBeGreaterThan(total);
+  await expect(page.locator('#watch-head')).toHaveText(total + ' moves will solve it');
+  const x = await page.evaluate(() => window.Watch.timeline.beats.findIndex((b) => b.move && b.move.base === 'x'));
+  await page.evaluate((k) => window.Watch.player.seek(k), x); await rested(page, x);
+  await expect(page.locator('#watch-count')).toHaveText('Turn the whole cube');
+  await page.evaluate(() => window.Watch.player.end());
+  await expect(page.locator('#watch-head')).toHaveText('Solved in ' + total + ' moves');
+  expect(await page.evaluate(() => window.CubeEngine.isSolved(window.Watch.view.state))).toBe(true);
+});
+
+test('without the algorithm files the speedcuber way says so and still solves', async ({ page }) => {
+  await page.route('**/vectors/oll.json', (r) => r.abort());
+  await page.goto('/');
+  await page.evaluate(() => window.CubeologyApp.vectorsReady);
+  await page.evaluate(() => { const C = window.CubeEngine; window.Watch.show({ start: C.after("R U2 F' L D B2"), method: 'speed' }); });
+  await expect(page.locator('#watch-say')).toContainText('The list of algorithms did not load');
+  await page.evaluate(() => window.Watch.player.end());
+  await expect(page.locator('#watch-head')).toHaveText(/^Solved in \d+ moves$/);
+});
+
+test('Your cube solves the speedcuber way too', async ({ page }) => {
+  await page.goto('/#cube');
+  await page.waitForFunction(() => window.CubeologyApp.library());
+  await page.evaluate(() => window.CubeologyApp.view.setState(window.CubeEngine.after("R U F' L D2 B")));
+  await page.click('#btn-solve-speed');
+  await expect(page.locator('#solution-title')).toHaveText('The speedcuber way, explained');
+  await page.keyboard.press('End');
+  await page.waitForFunction(() => window.CubeEngine.isSolved(window.CubeologyApp.view.state), null, { timeout: 6000 });
 });

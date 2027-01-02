@@ -33,6 +33,27 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         });
       }
 
+      /* the drills choose at random, so here chance is the same every time, and a running clock is stopped at one time */
+      for (const id of ['next', 'cases', 'cross', 'name', 'look', 'round']) {
+        test('train, ' + id, async ({ page }) => {
+          await page.addInitScript(() => {
+            let s = 7;
+            Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+            crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; };
+          });
+          await page.goto('/#train/' + id);
+          await calm(page);
+          await page.waitForFunction(() => document.getElementById('drill-choices').children.length > 0, null, { timeout: 20_000 });
+          if (id === 'next') for (const ask of ['Which piece?', 'Where does it go?']) await page.getByRole('button', { name: ask }).click();
+          if (id === 'round') { await page.waitForTimeout(700); await page.evaluate(() => { performance.now = () => 1e7; }); await page.getByRole('button', { name: 'Start inspection' }).click(); }
+          if (id === 'cross') await page.getByRole('button', { name: 'Show me the best one' }).click();
+          await page.evaluate(() => { const c = window.Trainer.stage.clock; if (c.running) { c.reset(); c.show('4.2'); } document.activeElement.blur(); });
+          await page.waitForTimeout(700);
+          if (process.platform === 'linux') await expect(page).toHaveScreenshot(size + '-' + colorScheme + '-train-' + id + '.png');
+          await accessible(page, 'train, ' + id);
+        });
+      }
+
       test('watch, at four moments', async ({ page }) => {
         await page.goto('/');
         await calm(page);
