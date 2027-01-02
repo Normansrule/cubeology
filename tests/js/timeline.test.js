@@ -133,6 +133,32 @@ test('dressing a step changes the picture and never the cube underneath', () => 
   r.player.end(); r.run(2000); r.right(); assert.deepStrictEqual(t.stateAt(3), C.after('R U'));
   r.player.start(); r.run(2000); assert.strictEqual(r.player.pos, 0); r.right();
 });
+test('landing stops at once, at the end of the turn that was under way', () => {
+  const t = solve('lbl'), r = rig(t);
+  r.player.play(); r.run(700);
+  const at = r.player.pos, going = r.player.mode === 'turn';
+  assert.strictEqual(r.player.land(), at + (going ? 1 : 0));
+  assert.strictEqual(r.player.playing, false); assert.strictEqual(r.player.mode, 'rest'); r.right();
+  r.player.seek(40); r.run(30); assert.strictEqual(r.player.land(), 40); r.right();
+});
+test('a hold with no end waits until it is released, and a pause ends it too', () => {
+  const t = T.build(C.solved(), [{ id: 'a', kind: 'solve', moves: C.parse('R U') }, { id: 'b', kind: 'solve', moves: C.parse('F') }]);
+  const r = rig(t, { hold: (s) => (s.id === 'b' ? Infinity : 0) });
+  r.player.play(); r.run(20000);
+  assert.strictEqual(r.player.mode, 'hold'); assert.strictEqual(r.player.pos, 2);
+  r.player.pause(); assert.strictEqual(r.player.mode, 'rest');
+  r.player.play(); r.run(5000); assert.strictEqual(r.player.mode, 'hold');
+  r.player.release(); r.run(2000); assert.strictEqual(r.player.pos, 3); r.right();
+  r.player.release();
+});
+test('a player can begin anywhere, keep its own pace, and tell the view which beat it is drawing', () => {
+  const t = T.build(C.solved(), [{ id: 'a', kind: 'solve', moves: C.parse('R U2 F') }]), beats = [];
+  const r = rig(t, { at: 1, pace: () => 50 });
+  assert.strictEqual(r.player.pos, 1); r.right();
+  const hold = r.view.hold; r.view.hold = function (s, m, f, k) { beats.push(k); hold.call(r.view, s, m, f, k); };
+  r.player.next(); r.run(70); assert.strictEqual(r.player.pos, 2, 'a half turn took the pace it was given'); r.right();
+  assert(beats.every((k) => k === 1 || k === 2) && beats.includes(1));
+});
 test('a player that was put away stays still', () => {
   const t = solve('lbl'), r = rig(t);
   r.player.play(); r.run(100); r.player.dispose(); const n = r.view.shown.length;
